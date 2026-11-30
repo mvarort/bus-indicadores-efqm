@@ -87,10 +87,10 @@ class Indicadores(unittest.TestCase):
         panel[["referencia", "bus_lider"]] = calculado[["referencia", "bus_lider"]]
         fig = grafico(panel, 2025, ajuste["titulo"], ajuste["subtitulo"], "Préstamos",
                       "Media móvil de 3 años", True)
-        banda, = fig.axes[0].collections
-        vertices = {tuple(p) for p in banda.get_paths()[0].vertices}
-        for year, fila in calculado.iterrows():
-            self.assertEqual({y for x, y in vertices if x == year}, {fila.referencia, fila.benchmark})
+        referencia = next(a for a in fig.axes[0].lines if a.get_gid()=="serie-reference-historico")
+        np.testing.assert_array_equal(referencia.get_ydata(), calculado.referencia)
+        self.assertEqual(referencia.get_marker(), "^")
+        self.assertEqual(len(fig.axes[0].collections), 0)
 
     def test_prevision_metas_y_validacion(self):
         futuro = self.serie.loc[2026:2028]
@@ -127,21 +127,14 @@ class Indicadores(unittest.TestCase):
             self.assertEqual(linea.get_color(), color)
             self.assertGreater(linea.get_zorder(), barras[0].patches[0].get_zorder())
             self.assertEqual((linea.get_marker(), linea.get_markerfacecolor(), linea.get_markeredgecolor()),
-                             ("o", "white", color))
+                             ("s" if col == "benchmark" else "^", color, "white"))
             muestra = next(h for h in fig.legends[0].legend_handles if h.get_label() == linea.get_label())
             for atributo in ("linestyle", "marker", "markersize", "markerfacecolor", "markeredgecolor"):
                 lector = f"get_{atributo}"
                 self.assertEqual(getattr(muestra, lector)(), getattr(linea, lector)())
-        self.assertTrue(ax.lines[0].is_dashed())
-        self.assertFalse(ax.lines[1].is_dashed())
-        banda, = ax.collections
-        self.assertEqual(tuple(banda.get_facecolor()[0]), to_rgba(AZUL, ALFA_BANDA))
-        self.assertLess(ax.yaxis.get_zorder(), banda.get_zorder())
-        self.assertLess(banda.get_zorder(), barras[0].patches[0].get_zorder())
-        puntos = {tuple(p) for p in banda.get_paths()[0].vertices}
-        self.assertEqual({x for x, _ in puntos}, set(hist.index))
-        for y, fila in hist.iterrows():
-            self.assertEqual({v for x, v in puntos if x == y}, {fila.benchmark, fila.referencia})
+        self.assertEqual(ax.lines[0].get_linestyle(), "None")
+        self.assertEqual(ax.lines[1].get_linestyle(), "None")
+        self.assertEqual(len(ax.collections), 0)
         for futuro, grupos in [(False, barras[:3]), (True, barras[3:])]:
             panel = self.serie.loc[2026:] if futuro else self.serie.loc[:2025]
             for grupo, col, ancho, offset, color in zip(
@@ -390,7 +383,7 @@ class Indicadores(unittest.TestCase):
         self.assertIn("stroke-dasharray", svg)
         for contenido in [
             "Préstamos domiciliarios de material bibliográfico", "más de 40.000",
-            "REBIUN Data Explorer", "mediana del grupo", "mejor resultado anual", "intervalo de confianza estadístico",
+            "REBIUN Data Explorer", "mediana del grupo", "mejor resultado anual", "Triángulo",
             "Metas y límites ilustrativos", "media móvil de 3 años", "incertidumbre",
             "350.602", "365.118", "354.793",
         ]:
@@ -402,22 +395,21 @@ class Indicadores(unittest.TestCase):
         for codigo, ajuste in self.config["indicadores"].items():
             carpeta = self.distribucion.parent / codigo
             completo = pd.read_csv(carpeta / "serie-5.csv", index_col="Anio", sep=";", decimal=",")
-            suavizada = completo.loc[:2025, "bus"].rolling(3, min_periods=3).mean()
-            self.assertTrue(suavizada.loc[:2017].isna().all())
+            from grafico import recta_descriptiva
             for inicio, fin, horizonte in [(2016, 2025, 3), (2022, 2025, 5), (2019, 2022, 0), (2020, 2020, 0)]:
                 with self.subTest(codigo=codigo, inicio=inicio, fin=fin, horizonte=horizonte):
                     panel = completo.loc[inicio:fin+horizonte]
                     fig = grafico(panel, fin, ajuste["titulo"], "Prueba", ajuste["unidad"],
-                                  "Modelo publicado", True, tendencia_historica=suavizada,
+                                  "Modelo publicado", True,
                                   maximo=ajuste["limites_naturales"][1])
                     lineas = {a.get_gid(): a for a in fig.axes[0].lines}
                     hist = lineas["serie-trend_historical-linea"]
                     fut = lineas["serie-trend_future-linea"]
-                    np.testing.assert_allclose(hist.get_ydata(), suavizada.loc[inicio:fin], equal_nan=True)
-                    np.testing.assert_allclose(fut.get_ydata(), panel.loc[fin+1:, "prevision"])
+                    np.testing.assert_allclose(hist.get_ydata(), recta_descriptiva(panel.loc[inicio:fin,"bus"]), equal_nan=True)
+                    np.testing.assert_allclose(fut.get_ydata(), recta_descriptiva(panel.loc[fin+1:, "prevision"]), equal_nan=True)
                     self.assertEqual(list(hist.get_xdata()), list(range(inicio, fin+1)))
                     self.assertTrue(all(y > fin for y in fut.get_xdata()))
-                    self.assertFalse(hist.is_dashed())
+                    self.assertTrue(hist.is_dashed())
                     self.assertTrue(fut.is_dashed())
                     for linea in [hist, fut]:
                         self.assertEqual(linea.get_color(), TENDENCIA)
@@ -435,13 +427,27 @@ class Indicadores(unittest.TestCase):
             self.assertIn('id="serie-trend_historical-linea"', recorte)
             self.assertIn('name="trend_future" checked', recorte)
 
-    def test_media_descriptiva_no_rellena_ausencias(self):
-        # La ventana exige tres campañas consecutivas, también en el adaptador.
-        panel = self.serie.copy()
-        panel.loc[2018, "bus"] = float("nan")
-        ajuste = self.config["indicadores"]["NPRESTDOMIC"]
-        fig = grafico(panel, 2025, ajuste["titulo"], "Prueba", "Préstamos", "Modelo", True)
-        linea = next(a for a in fig.axes[0].lines if a.get_gid() == "serie-trend_historical-linea")
-        valores = pd.Series(linea.get_ydata(), index=linea.get_xdata())
-        self.assertTrue(valores.loc[2018:2020].isna().all())
-        self.assertAlmostEqual(valores.loc[2021], panel.loc[2019:2021, "bus"].mean())
+    def test_recta_descriptiva_y_ventana(self):
+        from grafico import recta_descriptiva
+        serie = pd.Series([5.,9.,3.,15.],index=[2020,2021,2022,2023])
+        self.assertTrue(recta_descriptiva(serie.loc[2023:]).isna().all())
+        self.assertFalse(np.allclose(recta_descriptiva(serie).loc[2022:],recta_descriptiva(serie.loc[2022:])))
+        np.testing.assert_allclose(np.diff(recta_descriptiva(serie),n=2),0,atol=1e-10)
+
+    def test_tooltips_y_exportacion(self):
+        import re
+        for codigo in self.config["indicadores"]:
+            carpeta = self.distribucion.parent/codigo
+            html=(carpeta/"index.html").read_text(encoding="utf-8")
+            metadatos=json.loads(re.search(r'<script id="geometria" type="application/json">(.*?)</script>',html).group(1))
+            tips=metadatos["tooltips"]
+            serie=pd.read_csv(carpeta/"serie.csv",index_col="Anio",sep=";",decimal=",")
+            for year in range(2016,2026):
+                benchmark=next(t for t in tips if t["serie"]=="benchmark" and t["year"]==year)
+                self.assertAlmostEqual(benchmark["valor"],serie.loc[year,"benchmark"],places=12)
+                self.assertIn(str(int(serie.loc[year,"con_dato"])),benchmark["extra"])
+                referencia=next(t for t in tips if t["serie"]=="reference" and t["year"]==year)
+                self.assertNotIn("no disponible",referencia["extra"])
+            self.assertNotIn('serie-comparison_band',html)
+        self.assertIn("[data-tooltip-hit]",Path("selector.js").read_text())
+        self.assertIn('nodo.remove()',Path("selector.js").read_text())

@@ -18,7 +18,7 @@ const combinaciones = {
 const leyenda = [...grafica.querySelectorAll('[id^="leyenda-"][id$="-texto"]')].map(texto => {
     const nombre = texto.id.slice("leyenda-".length, -"-texto".length);
     const muestra = grafica.querySelector(`#leyenda-${nombre}-muestra`);
-    const boceto = muestra.querySelector("path");
+    const boceto = muestra.querySelector("path") || muestra.querySelector("use");
     return {
         texto, muestra, boceto, estilo: boceto.getAttribute("style"),
         fuentes: combinaciones[nombre] || [nombre],
@@ -129,6 +129,7 @@ function actualizar(escalaPantalla = grafica.getScreenCTM().a) {
         nodo => ocultar(nodo, !visible.prediction_interval),
     );
     situarRotulos(visible, ajustes, escalaPantalla);
+    actualizarTooltips(visible, ajustes);
 
     let hueco = 0;
     leyenda.forEach((elemento, i) => {
@@ -152,8 +153,7 @@ function actualizar(escalaPantalla = grafica.getScreenCTM().a) {
 
     const mostrarNotas = {
         "nota-fuente": true,
-        "nota-comparacion": visible.benchmark || visible.reference || visible.comparison_band,
-        "nota-banda": visible.comparison_band,
+        "nota-comparacion": visible.benchmark || visible.reference,
         "nota-liderazgo": visible.reference,
         "nota-plan": Object.values(combinaciones).flat().some(id => visible[id]),
         "nota-prevision": visible.bus_forecast || visible.prediction_interval || visible.trend_future,
@@ -175,6 +175,7 @@ async function descargar() {
     const estado = document.querySelector("#estado");
     actualizar(3200 / grafica.viewBox.baseVal.width);
     const copia = grafica.cloneNode(true);
+    copia.querySelectorAll('[data-tooltip-hit]').forEach(nodo=>nodo.remove());
     actualizar();
     copia.querySelector("metadata")?.remove();
     const xml = new XMLSerializer().serializeToString(copia);
@@ -208,9 +209,13 @@ const controles = [...casillas, ...cifras];
 const vista = new URLSearchParams(location.search).get("vista");
 if (vista && /^[01]+$/.test(vista)) {
     const anterior = vista.length === 18 ? vista.slice(0, 9) + "1" + vista.slice(9) : vista;
-    const restaurada = anterior.length === 19
+    const antigua = anterior.length === 19
         ? anterior.slice(0, 9) + "11" + anterior.slice(9, 10) + anterior.slice(10) + "00"
         : anterior;
+    // Retirar la casilla de banda y su cifra inactiva de enlaces antiguos.
+    const restaurada = antigua.length === 23
+        ? antigua.slice(0,5) + antigua.slice(6,17) + antigua.slice(18)
+        : antigua;
     if (restaurada.length === controles.length) {
         controles.forEach((control, i) => { control.checked = restaurada[i] === "1"; });
     }
@@ -248,4 +253,5 @@ document.querySelector("#restablecer").addEventListener("click", () => {
     actualizar();
 });
 document.querySelector("#descargar").addEventListener("click", descargar);
+instalarTooltips();
 actualizar();

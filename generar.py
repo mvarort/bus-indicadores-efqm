@@ -16,6 +16,7 @@ from grafico import BARRAS, CENTROS, CONTROLES, ETIQUETAS_INICIALES, SEPARACION,
 from prevision import evaluar
 from intervalos import METODOS, evaluar_intervalos
 from revision_predictiva import MINIMOS_RECIENTE, estudiar, pronosticar
+from tooltips import datos_tooltips
 
 
 def csv(df, salida, nombre, index=False):
@@ -26,7 +27,6 @@ def pagina(config, codigo, datos, centros, root, version_selector):
     ajuste = config["indicadores"][codigo]
     fin = config["fin"]
     hist, miembros = preparar(datos, centros, config, codigo)
-    tendencia_historica = hist.bus.rolling(3, min_periods=3).mean()
     minimo, maximo = ajuste["limites_naturales"]
     prevision = ajuste["prevision"]
     if prevision["metodo"] != "validacion_temporal":
@@ -95,7 +95,7 @@ def pagina(config, codigo, datos, centros, root, version_selector):
         vista = panel.loc[:fin + horizonte]
         csv(vista, destino, f"serie{sufijo}.csv", index=True)
         dibujar_pagina(config, codigo, ajuste, vista, modelo_grafico, destino, horizonte, sufijo,
-                       nota_intervalo, version_selector, periodo_ajuste, tendencia_historica=tendencia_historica)
+                       nota_intervalo, version_selector, periodo_ajuste)
     for inicial, final in combinations_with_replacement(range(config["inicio"], fin + 1), 2):
         if (inicial, final) == (config["inicio"], fin):
             continue
@@ -104,7 +104,7 @@ def pagina(config, codigo, datos, centros, root, version_selector):
             vista = panel.loc[inicial:final + horizonte]
             dibujar_pagina(config, codigo, ajuste, vista, modelo_grafico, destino, horizonte, "",
                            nota_intervalo if horizonte else None, version_selector, periodo_ajuste,
-                           final_visible=final, tendencia_historica=tendencia_historica)
+                           final_visible=final)
 
 
 def opciones_anuales(inicio, fin, seleccionado, menor, mayor):
@@ -118,7 +118,7 @@ def opciones_anuales(inicio, fin, seleccionado, menor, mayor):
 
 
 def dibujar_pagina(config, codigo, ajuste, panel, modelo, destino, horizonte, sufijo,
-                  nota_intervalo, version_selector, periodo_ajuste, final_visible=None, tendencia_historica=None):
+                  nota_intervalo, version_selector, periodo_ajuste, final_visible=None):
     fin = config["fin"]
     inicial = int(panel.index[0])
     final = fin if final_visible is None else final_visible
@@ -128,8 +128,7 @@ def dibujar_pagina(config, codigo, ajuste, panel, modelo, destino, horizonte, su
                   ajuste["unidad"], modelo, ajuste["ilustrativos"], decimales=ajuste["decimales"],
                   maximo=ajuste["limites_naturales"][1], notas_indicador=ajuste["notas"],
                   polaridad=ajuste["polaridad"], unidad_porcentual=ajuste.get("formato") == "porcentaje",
-                  nota_intervalo=nota_intervalo, periodo_ajuste=periodo_ajuste, periodo_visible=periodo_visible,
-                  tendencia_historica=tendencia_historica)
+                  nota_intervalo=nota_intervalo, periodo_ajuste=periodo_ajuste, periodo_visible=periodo_visible)
     disposicion = geometria_etiquetas(fig)
     if final_visible is None:
         situar_estaticas(fig, disposicion)
@@ -162,6 +161,8 @@ def dibujar_pagina(config, codigo, ajuste, panel, modelo, destino, horizonte, su
     escala = fig.axes[0].get_position().width * fig.get_figwidth() * 72 / np.ptp(fig.axes[0].get_xlim())
     geometria = {
         **disposicion, "escala": escala, "separacion": SEPARACION,
+        "tooltips": datos_tooltips(fig, panel, final, ajuste,
+            pd.read_csv(destino / "grupo.csv", sep=";",decimal=",") if (destino / "grupo.csv").exists() else None),
         "grupos": [[{"id": serie, "ancho": ancho, "origen": origen, "color": color}
                     for (serie, _, ancho, color), origen in zip(grupo, CENTROS)]
                    for grupo in BARRAS],
@@ -201,7 +202,9 @@ def main():
     (args.salida / "colocacion.js").write_bytes(colocacion)
     png = Path(__file__).with_name("png.js").read_bytes()
     (args.salida / "png.js").write_bytes(png)
-    version_selector = sha256(script + colocacion + png).hexdigest()[:12]
+    tooltips = Path(__file__).with_name("tooltips.js").read_bytes()
+    (args.salida / "tooltips.js").write_bytes(tooltips)
+    version_selector = sha256(script + colocacion + png + tooltips).hexdigest()[:12]
     # En Pages los archivos técnicos viven en GitHub; las tablas, en cada lámina.
     import re
     metodologia = Path(__file__).with_name("metodologia.md").read_text(encoding="utf-8")

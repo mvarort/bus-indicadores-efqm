@@ -1,6 +1,6 @@
 # Indicadores EFQM 2028
 
-Prototipo de una lámina por indicador, preparada para incorporarse como imagen en la plataforma de evaluación EFQM. La página pública permite probar combinaciones de once elementos principales en cuatro bloques, además del intervalo disponible. Los elementos visibles se reagrupan por año y determinan la leyenda, las notas y el PNG descargado. Cada serie tiene una casilla de cifras independiente. Las etiquetas aparecen cuando su serie es visible. Bajo el eje, los años históricos admiten cifras de Benchmark y Referencia. En los años futuros, «IP inf.» e «IP sup.» muestran los dos extremos del intervalo cuando está disponible y visible. «Restablecer selección» vuelve a mostrar todos los elementos y solo las cifras BUS. Los enlaces directos a PNG y SVG ofrecen la lámina con la selección inicial completa.
+Prototipo de una lámina por indicador, preparada para incorporarse como imagen en la plataforma de evaluación EFQM. La página pública permite probar combinaciones de diez elementos principales en cuatro bloques, además del intervalo disponible. Los elementos visibles se reagrupan por año y determinan la leyenda, las notas y el PNG descargado. Cada serie tiene una casilla de cifras independiente. Las etiquetas aparecen cuando su serie es visible. Bajo el eje, los años históricos admiten cifras de Benchmark y Referencia. En los años futuros, «IP inf.» e «IP sup.» muestran los dos extremos del intervalo cuando está disponible y visible. «Restablecer selección» vuelve a mostrar todos los elementos y solo las cifras BUS. Los enlaces directos a PNG y SVG ofrecen la lámina con la selección inicial completa.
 
 [Ver la lámina](https://mvarort.github.io/bus-indicadores-efqm/NPRESTDOMIC/) ·
 [Descargar PNG de 3.200 × 1.480 px](https://mvarort.github.io/bus-indicadores-efqm/NPRESTDOMIC/grafica.png) ·
@@ -74,6 +74,12 @@ Los originales se consultan desde una revisión fija. Al cambiarla, contrasta la
 
 En Settings → Pages, se selecciona GitHub Actions como origen. Un cambio en `main` o la ejecución manual del workflow genera `site/`, ejecuta las pruebas y despliega. La imagen puede utilizarse de forma independiente de la página.
 
-## Revisión del asesor · 30/11/2026
+## Antecedente: revisión inicial del asesor · 30/11/2026
 
 Tendencia histórica descriptiva (media móvil retrospectiva de tres años calculada antes del recorte) y tendencia futura discontinua con las previsiones vigentes. Ambas tienen controles independientes. Las barras se ordenan BUS, Meta y Límite; las comparaciones se mantienen provisionalmente como líneas. El PNG conserva la selección y se comprime sin pérdida para quedar por debajo de 4.450.000 bytes, con reducción de dimensiones solo si resulta necesaria. Modelos, intervalos y datos comparativos no cambian. Véanse MR-17 a MR-20 en la metodología.
+
+## Modelo vigente tras consolidar la prueba de préstamos · 30/11/2026
+
+Los cuatro indicadores usan cuadrados para Benchmark y triángulos para Referencia, sin líneas comparativas ni banda. La recta histórica se ajusta a la ventana visible; la recta futura resume por separado las previsiones existentes. Las barras y sus cifras conservan los valores anuales originales. El ajuste predictivo y los intervalos permanecen independientes del recorte.
+
+Hover, pulsación y foco de teclado muestran año, dato y unidad. Benchmark incluye bibliotecas con dato y elegibles; Referencia identifica las instituciones que alcanzan el extremo, incluidos empates y BUS. Los paneles interactivos y sus áreas de captura quedan fuera del PNG. Las etiquetas numéricas siguen siendo seleccionables. Véanse MR-21–MR-23 y los módulos `tooltips.py` y `tooltips.js`.

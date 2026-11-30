@@ -73,11 +73,9 @@ Cada año, el grupo externo incluye bibliotecas REBIUN clasificadas como presenc
 
 El umbral de tamaño mejora la pertinencia del contraste, pero deja diferencias de población, servicios, cartera documental y prácticas de registro. Los recuentos absolutos siguen siendo sensibles al tamaño. Un cambio en la mediana o en el extremo puede proceder de cambios de composición, de resultados o de ambas cosas. `grupo.csv` permite reconstruir quién contribuye cada año. La comparación cuantitativa identifica diferencias y requiere investigar las prácticas y el contexto para interpretar sus causas. [APQC, metodología y normalización](https://www.apqc.org/How-Can-KPI-Definitions-Support-Valid-Comparison) · [Instantáneas](datos_procesados/)
 
-## 5. Banda comparativa
+## 5. Referencias mediante símbolos
 
-La banda ocupa el espacio entre la mediana externa y la referencia anual. Para polaridad creciente se extiende hacia el máximo y para decreciente hacia el mínimo. Permite situar la BUS respecto al centro externo y al extremo del conjunto, incluido el caso en que la BUS define el extremo. Para polaridad pendiente indica un tramo descriptivo.
-
-«Banda comparativa» es una denominación descriptiva del proyecto. Sus extremos son dos estadísticos observados, sin nivel de confianza ni estimación de error muestral. El rango intercuartílico se define mediante Q1 y Q3, mientras que esta banda utiliza la mediana y el extremo. Alcanzarla tampoco acredita excelencia. Se descartaron las superficies independientes porque duplicaban el área de referencia y la zona desde cero podía leerse como un umbral de desempeño. Las dos líneas y una sola banda permiten reconocer los extremos conservando el foco en las barras. [OpenStax, §2.3](https://openstax.org/books/introductory-statistics-2e/pages/2-3-measures-of-the-location-of-the-data) · [Trazado de la banda](grafico.py)
+El modelo vigente elimina la banda comparativa y las uniones entre referencias anuales. Benchmark se dibuja como cuadrado azul y Referencia del grupo como triángulo azul oscuro, en sus valores exactos. La definición de ambos estadísticos se conserva. Las decisiones sobre la banda de la revisión inicial quedan como antecedentes en MR-06 y en el anexo histórico.
 
 ## 6. Metas y límites de gestión
 
@@ -133,16 +131,16 @@ El contraste por horizonte registra casos disponibles, estimables y cubiertos. A
 | Límite | Barra morada `#512060`, de anchura 0,18. En prospectiva se usa solo el contorno de 1,1 pt. |
 | Meta | Barra verde `#388E3C`, de anchura 0,18. En prospectiva se usa solo el contorno de 1,1 pt. |
 | Previsión BUS | Barra de anchura 0,36 con fondo rosa `#F8D6DC`, rayado rojo y contorno de 1,1 pt. |
-| Benchmark | Línea azul `#4682B4`, discontinua, de 1,1 pt. Círculo blanco de 4 pt con borde del color de la línea de 0,85 pt. |
-| Referencia del grupo | Línea azul oscuro `#163D70`, continua, de 1,1 pt. Círculo blanco del mismo tamaño y contorno de su línea. |
-| Liderazgo BUS | Círculo de referencia con relleno `#C8102E` y contorno `#163D70`. |
-| Banda comparativa | Sombreado `#D6E7F5`, opacidad 0,53, sin borde. |
+| Benchmark | Cuadrado azul `#4682B4`, 6 pt, contorno blanco de 0,8 pt, sin unión entre años. |
+| Referencia del grupo | Triángulo azul oscuro `#163D70`, 7 pt, contorno blanco de 0,8 pt, sin unión entre años. |
+| Liderazgo BUS | Triángulo rojo `#C8102E`, contorno `#163D70`, incluidos los empates. |
+| Banda comparativa | Eliminada del modelo vigente. |
 | Intervalo de predicción | Segmento vertical con remates horizontales `#3D4751`, de 0,8 pt. |
 | Estimación puntual futura | Círculo blanco de 4 pt con contorno gris `#3D4751` de 0,85 pt. |
 
 Las barras se ordenan de izquierda a derecha como BUS, meta y límite. La relación de anchuras **2:1:1** y el orden fijo facilitan localizar el resultado y compararlo con sus umbrales. La separación entre barras visibles de un mismo año es 0,03 unidades de año. Al ocultar una barra, la agrupación restante se recentra. Los periodos tienen rótulos propios y una divisoria vertical gris `#AEBAC8`. El rayado de la previsión y los contornos de la planificación futura permiten distinguirlos también por forma. La adaptación de la notación de escenarios al rojo, morado y verde del prototipo es una decisión del proyecto. [Parámetros](grafico.py) · [Reagrupamiento](selector.js) · [IBCS, escenarios visuales](https://www.ibcs.com/resource/top-and-bottom-5-of-international-business-communication-standards/)
 
-El orden, de fondo a frente, es cuadrícula, banda, barras, líneas y marcadores comparativos, intervalos y marcadores puntuales futuros, y etiquetas. Los puntos circulares identifican el dato anual en las líneas de comparación. Se superponen dos tendencias independientes, de color antracita `#374151`, grosor 2,2 pt y sin marcadores: histórica continua y futura discontinua. Permanecen por encima de las barras y por debajo de las etiquetas. No se unen sus extremos. La posición de las referencias se calcula exclusivamente con las observaciones históricas. [Capas y estilos](grafico.py)
+El orden vigente es cuadrícula, barras, intervalos y puntos futuros, rectas descriptivas, símbolos comparativos y etiquetas. Los cuadrados y triángulos identifican las referencias anuales; los círculos se reservan a los valores previstos. Se superponen dos rectas independientes de color antracita `#374151`, grosor 2,2 pt y sin marcadores: histórica punteada y futura discontinua. Permanecen por encima de las barras y por debajo de las etiquetas. No se unen sus extremos. La posición de las referencias se calcula exclusivamente con las observaciones históricas. [Capas y estilos](grafico.py)
 
 El eje vertical es lineal y empieza en cero para que la longitud de la barra sea proporcional al valor. El gasto se dibuja en 0–100 %. Para el resto, el techo se calcula con margen sobre el mayor dato representable de la vista. Ocultar elementos mantiene la escala de esa vista. El techo puede cambiar al alternar horizontes. La unidad figura en la lámina. Se usa punto para separar miles y coma para los decimales. Los recuentos BUS se rotulan sin decimales, personas por puesto con dos y gasto electrónico con uno y signo de porcentaje. Las cifras comparativas de recuentos pueden mostrar la fracción de la mediana. La precisión completa se conserva en los CSV. [Reglas de escala](grafico.py) · [Precisión por indicador](indicadores.json) · [ONS, ejes y cuadrícula](https://service-manual.ons.gov.uk/data-visualisation/guidance/axes-and-gridlines)
 
@@ -162,11 +160,23 @@ El PNG personalizado rasteriza el SVG con la selección activa y la colocación 
 
 **Procedencia:** encargo aportado por el usuario «Revisión del prototipo de indicadores tras las aportaciones del asesor», apartados 3–9. El límite de plataforma comunicado es 4.500.000 bytes; se adopta un objetivo de **4.450.000 bytes**. Esta comunicación no sustituye la comprobación de requisitos oficiales de 2028 (MR-14).
 
-La tendencia histórica es la media aritmética de BUS del año y los dos años anteriores. Se calcula sobre todo el histórico disponible antes de seleccionar la ventana visible: por ejemplo, recortar a 2022 conserva el suavizado que incorpora 2020 y 2021. Exige tres observaciones anuales consecutivas válidas; los dos primeros años quedan sin valor y no se rellenan ausencias. Se utiliza únicamente para descripción y suavizado: puede retrasar visualmente una ruptura estructural y no acredita una explicación causal.
+### Modelo de referencia consolidado tras EXP-01 · 30/11/2026
 
-La tendencia futura utiliza exactamente las estimaciones puntuales ya publicadas del modelo de cada indicador, sin regresión añadida ni extrapolación de la media móvil descriptiva. Sus valores, ajuste e intervalos permanecen independientes de la ventana mostrada. Los tramos son artistas distintos y no se dibuja ninguna conexión entre el último suavizado y la primera previsión. No hay tendencia futura cuando el histórico termina antes del último dato disponible.
+Procedencia: encargo del usuario «Consolidar como modelo general el diseño», §§1–12, y ampliación sobre hover y pulsación táctil. Sustituye la representación de MR-17 y MR-19; conserva sus registros como antecedentes. La inspiración geométrica CEG es la indicada por el usuario, sin atribuir equivalencia o conformidad oficial.
 
-Se mantiene **provisionalmente** Benchmark y Referencia mediante líneas con círculos y banda azul pastel. La propuesta del asesor de usar barras comparativas queda como alternativa para revisar con el equipo si las nuevas líneas producen saturación. No se ha convertido en una decisión de cambio.
+La recta histórica se calcula mediante regresión lineal por mínimos cuadrados sobre los valores BUS de la ventana histórica visible. Se dibuja sobre todos sus años, en antracita de 2,2 pt, sin marcadores y con punteado corto. Cambia con la horquilla mostrada, pero no altera el ajuste predictivo. Con un solo año no se inventa una pendiente. Es descriptiva y puede resumir en exceso una ruptura estructural.
+
+Se mantiene la recta futura validada en la prueba y en la aclaración posterior del usuario: ajusta por separado una recta a las previsiones anuales vigentes, con trazo discontinuo largo. Es un resumen visual, no una nueva previsión. Puede no pasar exactamente por cada cifra anual; las barras y los puntos conservan los valores exactos previstos por el modelo. Las previsiones, intervalos, metas y límites no cambian con el recorte histórico. Los tramos permanecen separados, sin extrapolar la recta histórica.
+
+Benchmark y Referencia se muestran con cuadrados y triángulos, sin líneas de unión ni banda. Conservan mediana externa, extremo con BUS y polaridad. El liderazgo BUS se señala con triángulo rojo. Se priorizan los resultados BUS y sus etiquetas, que siguen visibles por defecto y conservan sus controles seleccionables.
+
+Los cuatro indicadores comparten diseño. Personas por puesto mantiene dos decimales, polaridad decreciente y referencia mínima. El gasto mantiene 0–100 %, formato porcentual y polaridad estratégica pendiente; sus extremos siguen siendo descriptivos. Los valores calculados de las rectas no se convierten en puntuaciones ni objetivos. Préstamos conserva la ausencia de intervalo defendible; los demás intervalos se mantienen cuando existen.
+
+### Información contextual interactiva
+
+Hover, foco de teclado y pulsación muestran denominación, año y valor numérico con unidad, sin abreviación de miles ni cuantización adicional del dato disponible. Benchmark añade bibliotecas con dato y elegibles de `serie.csv`. Referencia identifica todos los mejores resultados externos de `grupo.csv` y añade BUS cuando `bus_lider` es verdadero. Se respetan empates y la polaridad del indicador. Las rectas se identifican como resúmenes descriptivos; los extremos de los intervalos se identifican por separado.
+
+Los tooltips son una capa de interfaz y no sustituyen las etiquetas. Se cierran al pulsar fuera, con Escape o al cambiar la vista. La capa de captura se elimina de la copia SVG exportada; el panel de texto está fuera de la figura. [Metadatos](tooltips.py) · [Interacción](tooltips.js).
 
 El PNG conserva los elementos, las cifras, el histórico y el horizonte seleccionados. Se parte de 3.200 × 1.480 px: se comparan la compresión del navegador y una codificación PNG RGBA con filtros de fila y DEFLATE, sin cuantización ni pérdida de color. Solo si ambas exceden el objetivo se reducen las dimensiones un 10 % y se repite la comprobación efectiva. No se entrega ningún archivo que supere el objetivo. Los PNG estáticos usan compresión sin pérdida optimizada y la misma salvaguarda de tamaño. [Codificación](png.js) · [Exportación](selector.js) · [Pruebas PNG](test_png.js).
 
@@ -228,8 +238,11 @@ La fecha indica la consolidación documental. «Consolidada» significa implemen
 | MR-16 | Ventana histórica inclusiva independiente del ajuste y de la prospectiva | Permite centrar la lectura en un periodo con comparaciones constantes y evitar saltos si se recorta el último año | Reestimar con la ventana visible o mostrar prospectiva tras un histórico discontinuo | [Generación](generar.py), [controles](selector.js) y [pruebas](test_indicadores.py) | Consolidada | 26/11/2026 |
 | MR-17 | Tendencia histórica retrospectiva de tres años y futura con puntos del modelo vigente, separadas y con controles propios | Hacer visible la evolución sin alterar la inferencia estadística | Extrapolar el suavizado o introducir una regresión genérica | Encargo del usuario, §§3–5; [gráfico](grafico.py) y [generación](generar.py) | Consolidada | 30/11/2026 |
 | MR-18 | Orden BUS, meta, límite, anchuras 2:1:1 y reagrupamiento automático | Preferencia de lectura trasladada por el asesor | Orden límite, BUS, meta de MR-12 | Encargo, §7; [geometría](grafico.py) | Consolidada | 30/11/2026 |
-| MR-19 | Conservar comparaciones mediante líneas y banda | Evaluar su convivencia con las tendencias antes de otro cambio | Barras comparativas sugeridas por el asesor | Encargo, §§3 y 6 | Provisional | 30/11/2026 |
+| MR-19 | Conservar comparaciones mediante líneas y banda | Evaluar su convivencia con las tendencias antes de otro cambio | Barras comparativas sugeridas por el asesor | Encargo, §§3 y 6 | Antecedente sustituido por MR-21 | 30/11/2026 |
 | MR-20 | PNG con objetivo 4.450.000 bytes y compresión sin pérdida antes de reducir dimensiones | Margen respecto a 4.500.000 bytes comunicados por el asesor | Reducir de entrada la resolución o cuantizar colores | Encargo, §8; [codificador](png.js) y [pruebas](test_png.js) | Consolidada; requisito oficial pendiente de contraste | 30/11/2026 |
+| MR-21 | Consolidar EXP-01 en los cuatro indicadores: cuadrados, triángulos, sin banda y recta histórica por ventana | Lectura homogénea y menor cruce de trazos | Líneas comparativas y media móvil descriptiva de MR-17/MR-19 | Encargo del usuario y prueba EXP-01 | Consolidada | 30/11/2026 |
+| MR-22 | Mantener recta futura como síntesis separada de las previsiones existentes | Aclaración del usuario tras la prueba; cifras anuales preservadas en barras y puntos | Reestimar el modelo o extrapolar la recta histórica | Diálogo de EXP-01 y encargo de consolidación | Consolidada | 30/11/2026 |
+| MR-23 | Tooltips con hover, teclado y pulsación, excluidos del PNG | Consultar valores y trazabilidad sin saturar la imagen | Sustituir las etiquetas o incorporar los paneles en el PNG | Ampliación del encargo del usuario; tooltips.py y tooltips.js | Consolidada | 30/11/2026 |
 
 ## 14. Mantenimiento y publicación
 

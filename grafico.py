@@ -9,6 +9,7 @@ from matplotlib.path import Path
 from matplotlib.ticker import FuncFormatter, MaxNLocator
 from matplotlib.transforms import blended_transform_factory
 import pandas as pd
+import numpy as np
 
 LIMITE = "#512060"
 BUS = "#C8102E"
@@ -32,11 +33,10 @@ PNG_OBJETIVO = 4_450_000
 CONTROLES = {
     "Histórico": {"bus_actual": "Resultado BUS", "target_historical": "Meta histórica",
                   "threshold_historical": "Límite histórico"},
-    "Comparaciones externas": {"benchmark": "Benchmark", "reference": "Referencia del grupo",
-                            "comparison_band": "Banda comparativa"},
+    "Comparaciones externas": {"benchmark": "Benchmark", "reference": "Referencia del grupo"},
     "Prospectiva": {"bus_forecast": "Previsión BUS", "target_future": "Meta futura",
                     "threshold_future": "Límite futuro"},
-    "Tendencias": {"trend_historical": "Tendencia histórica", "trend_future": "Tendencia futura"},
+    "Tendencias": {"trend_historical": "Recta histórica descriptiva", "trend_future": "Recta de previsiones"},
 }
 
 # Orden físico, anchura y color compartidos por el dibujo y la interfaz.
@@ -51,6 +51,19 @@ BARRAS = (
 CENTROS = (-.21, .09, .30)
 SEPARACION = .03
 ETIQUETAS_INICIALES = {"bus_actual", "bus_forecast"}
+
+
+def recta_descriptiva(serie):
+    """Resumen lineal de los valores recibidos, independiente del pronóstico."""
+    validos = serie.dropna()
+    if len(validos) < 2:
+        return pd.Series(np.nan, index=serie.index)
+    centro = float(validos.index.to_numpy().mean())
+    x = validos.index.to_numpy(dtype=float) - centro
+    pendiente, intercepto = np.linalg.lstsq(
+        np.column_stack([x, np.ones(len(x))]), validos.to_numpy(dtype=float), rcond=None,
+    )[0]
+    return pd.Series(intercepto + pendiente*(serie.index.to_numpy()-centro), index=serie.index)
 
 
 def numero(value, decimales=None, sufijo=""):
@@ -99,7 +112,7 @@ def rotular_comparacion(fig, ax, hist, fut, formato, formato_intervalo, nota_int
 
 
 def grafico(panel, fin, titulo, subtitulo, unidad, modelo, ilustrativos,
-            decimales=0, maximo=None, notas_indicador=(), polaridad="creciente", unidad_porcentual=False, nota_intervalo=None, periodo_ajuste=None, periodo_visible=None, tendencia_historica=None):
+            decimales=0, maximo=None, notas_indicador=(), polaridad="creciente", unidad_porcentual=False, nota_intervalo=None, periodo_ajuste=None, periodo_visible=None):
     sufijo = " %" if unidad_porcentual else ""
     def formato(valor):
         return numero(valor, decimales, sufijo)
@@ -113,21 +126,16 @@ def grafico(panel, fin, titulo, subtitulo, unidad, modelo, ilustrativos,
     ax = fig.add_axes([.072, .228, .908, .511])
     hist = panel.loc[:fin]
     fut = panel.loc[fin + 1:]
-    # El generador entrega la media calculada ANTES de recortar la vista.
-    suavizada = (hist.bus.reindex(range(int(hist.index.min()), fin + 1)).rolling(3, min_periods=3).mean()
-                 if tendencia_historica is None else tendencia_historica.reindex(hist.index))
-    banda = ax.fill_between(hist.index, hist.benchmark, hist.referencia,
-                           color=AZUL, alpha=ALFA_BANDA, linewidth=0, zorder=1)
-    banda.set_gid("serie-comparison_band-historico")
+    historica = recta_descriptiva(hist.bus)
     referencias = {}
-    for serie, columna, nombre, color, trazo in [
-        ("benchmark", "benchmark", "Benchmark", BENCHMARK, TRAZO_BENCHMARK),
-        ("reference", "referencia", "Referencia del grupo", REFERENCIA, "-"),
+    for serie, columna, nombre, color, marcador, tamano in [
+        ("benchmark", "benchmark", "Benchmark", BENCHMARK, "s", 6),
+        ("reference", "referencia", "Referencia del grupo", REFERENCIA, "^", 7),
     ]:
         linea, = ax.plot(
-            hist.index, hist[columna], label=nombre, color=color, linestyle=trazo,
-            linewidth=1.1, marker="o", markersize=4, markerfacecolor="white",
-            markeredgecolor=color, markeredgewidth=.85, zorder=4,
+            hist.index, hist[columna], label=nombre, color=color, linestyle="none",
+            linewidth=1.1, marker=marcador, markersize=tamano, markerfacecolor=color,
+            markeredgecolor="white", markeredgewidth=.8, zorder=6.8,
         )
         linea.set_gid(f"serie-{serie}-historico")
         referencias[serie] = linea
@@ -135,8 +143,8 @@ def grafico(panel, fin, titulo, subtitulo, unidad, modelo, ilustrativos,
     lideres = hist.loc[hist.bus_lider.eq(True).fillna(False)]
     if not lideres.empty:
         destacados, = ax.plot(
-            lideres.index, lideres.referencia, linestyle="none", marker="o", markersize=4,
-            markerfacecolor=BUS, markeredgecolor=REFERENCIA, markeredgewidth=.85, zorder=5,
+            lideres.index, lideres.referencia, linestyle="none", marker="^", markersize=7,
+            markerfacecolor=BUS, markeredgecolor=REFERENCIA, markeredgewidth=.85, zorder=6.9,
         )
         destacados.set_gid("serie-reference-liderazgo")
 
@@ -176,8 +184,8 @@ def grafico(panel, fin, titulo, subtitulo, unidad, modelo, ilustrativos,
 
     tendencias = []
     for serie, valores, trazo, nombre in [
-        ("trend_historical", suavizada, "-", "Tendencia histórica"),
-        ("trend_future", fut.prevision, "--", "Tendencia futura"),
+        ("trend_historical", historica, (0, (1.2, 2.1)), "Recta histórica descriptiva"),
+        ("trend_future", recta_descriptiva(fut.prevision), "--", "Recta de previsiones"),
     ]:
         linea, = ax.plot(valores.index, valores, color=TENDENCIA, linewidth=2.2,
                          linestyle=trazo, marker="None", zorder=6.6, label=nombre)
@@ -212,13 +220,12 @@ def grafico(panel, fin, titulo, subtitulo, unidad, modelo, ilustrativos,
     fig.text(.048, .878, subtitulo, fontsize=11, color=SECUNDARIO, va="top")
 
     elementos = [
-        ("threshold", Patch(facecolor=LIMITE, label="Límite")),
         ("bus_actual", Patch(facecolor=BUS, label="BUS")),
         ("target", Patch(facecolor=META, label="Meta")),
+        ("threshold", Patch(facecolor=LIMITE, label="Límite")),
         ("bus_forecast", Patch(facecolor=ROSADO, edgecolor=BUS, hatch="///", label="Previsión BUS")),
         ("benchmark", referencias["benchmark"]),
         ("reference", referencias["reference"]),
-        ("comparison_band", Patch(facecolor=AZUL, alpha=ALFA_BANDA, label="Banda comparativa")),
     ]
     if fut.empty:
         elementos = [(id, muestra) for id, muestra in elementos if id != "bus_forecast"]
@@ -228,9 +235,11 @@ def grafico(panel, fin, titulo, subtitulo, unidad, modelo, ilustrativos,
             markersize=10, markeredgewidth=.8, label="Intervalo de predicción (95 %)",
         )))
     elementos.extend(tendencias)
+    mitad = (len(elementos)+1)//2
+    elementos = [e for i in range(mitad) for e in elementos[i::mitad]]
     leyenda = fig.legend(handles=[handle for _, handle in elementos],
                          loc="upper left", bbox_to_anchor=(.047, .842),
-                         borderaxespad=0, ncols=5, frameon=False, fontsize=9.5,
+                         borderaxespad=0, ncols=mitad, frameon=False, fontsize=9.5,
                          columnspacing=1.65, handlelength=1.6, labelcolor=TINTA)
     for (serie, _), muestra, etiqueta in zip(elementos, leyenda.legend_handles, leyenda.get_texts()):
         muestra.set_gid(f"leyenda-{serie}-muestra")
@@ -242,23 +251,23 @@ def grafico(panel, fin, titulo, subtitulo, unidad, modelo, ilustrativos,
     periodo = f" · ajuste {periodo_ajuste}" if periodo_ajuste else ""
     notas = [
         ("fuente", "Fuente  REBIUN Data Explorer."),
-        ("comparacion", f"Benchmark: mediana del grupo comparador, excluida la BUS. Referencia del grupo: {descripcion_referencia}, incluida la BUS. "
-         "Banda comparativa: intervalo comprendido entre ambas referencias."),
-        ("banda", "La banda no es un intervalo de confianza estadístico ni una zona de excelencia."),
+        ("comparacion", f"Cuadrado: Benchmark, mediana del grupo comparador excluida la BUS. Triángulo: Referencia del grupo, {descripcion_referencia}, incluida la BUS."),
         ("plan", "Metas y límites ilustrativos." if ilustrativos else "Metas y límites oficiales."),
         ("prevision", f"Previsión mediante {modelo.lower()}{periodo}. Estimaciones sujetas a incertidumbre."),
-        ("tendencia", "Tendencia histórica: media móvil retrospectiva de 3 años, descriptiva. Tendencia futura: previsiones del modelo, sin unión entre tramos."),
+        ("tendencia", "Rectas descriptivas: histórico mostrado y previsiones vigentes, ajustados por separado. Barras previstas y modelo predictivo independientes."),
     ]
     if periodo_visible:
         notas[0] = ("fuente", f"Fuente  REBIUN Data Explorer. Histórico mostrado: {periodo_visible}.")
     if fut.empty and periodo_ajuste:
-        notas[4] = ("solo-historico", f"Ajuste predictivo: {periodo_ajuste}. Prospectiva oculta por el recorte del histórico.")
+        notas[3] = ("solo-historico", f"Ajuste predictivo: {periodo_ajuste}. Prospectiva oculta por el recorte del histórico.")
+    if len(hist.bus.dropna()) < 2:
+        notas[4] = ("tendencia", "Recta histórica no estimable con un solo año. No se inventa una pendiente.")
     if nota_intervalo:
         notas.append(("intervalo", "Intervalo de predicción del 95 % nominal (remates grises). Cobertura sin calibrar con esta muestra."))
     elif nota_intervalo is not None:
         notas.append(("sin-intervalo", "Sin intervalo del 95 % defendible con los datos del periodo de ajuste."))
     if not lideres.empty:
-        notas.append(("liderazgo", "Círculo rojo: la BUS alcanza el mejor resultado anual, incluidos los empates."))
+        notas.append(("liderazgo", "Triángulo rojo: la BUS alcanza el mejor resultado anual, incluidos los empates."))
     notas.extend((f"indicador-{i}", nota) for i, nota in enumerate(notas_indicador))
     separacion_notas = min(.023, .112 / max(1, len(notas) - 1))
     for i, (clave, nota) in enumerate(notas):
