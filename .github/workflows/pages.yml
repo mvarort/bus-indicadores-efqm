@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: node --test test_colocacion.js test_png.js
+      - run: node --test test_colocacion.js test_png.js test_tooltips.js
       - run: python generar.py
       - run: python -m unittest -v
       - uses: actions/upload-pages-artifact@v3
