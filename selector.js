@@ -23,8 +23,9 @@ const leyenda = [...grafica.querySelectorAll('[id^="leyenda-"][id$="-texto"]')].
         texto, muestra, boceto, estilo: boceto.getAttribute("style"),
         fuentes: combinaciones[nombre] || [nombre],
         inicio: muestra.getBBox().x,
+        fila: Math.round(texto.getBBox().y),
     };
-});
+}).sort((a, b) => a.fila - b.fila || a.inicio - b.inicio);
 const notas = [...grafica.querySelectorAll('[id^="nota-"]')].map(nodo => ({
     nodo, y: nodo.getBBox().y,
 }));
@@ -131,6 +132,7 @@ function actualizar(escalaPantalla = grafica.getScreenCTM().a) {
 
     let hueco = 0;
     leyenda.forEach((elemento, i) => {
+        if (i && elemento.fila !== leyenda[i - 1].fila) hueco = 0;
         const {texto, muestra, boceto, estilo, fuentes, inicio} = elemento;
         const activa = fuentes.some(id => visible[id]);
         [texto, muestra].forEach(nodo => {
@@ -143,7 +145,7 @@ function actualizar(escalaPantalla = grafica.getScreenCTM().a) {
             boceto.style.strokeWidth = "1.1";
             boceto.style.fill = "none";
         }
-        if (!activa && i + 1 < leyenda.length) {
+        if (!activa && i + 1 < leyenda.length && elemento.fila === leyenda[i + 1].fila) {
             hueco += leyenda[i + 1].inicio - inicio;
         }
     });
@@ -154,7 +156,8 @@ function actualizar(escalaPantalla = grafica.getScreenCTM().a) {
         "nota-banda": visible.comparison_band,
         "nota-liderazgo": visible.reference,
         "nota-plan": Object.values(combinaciones).flat().some(id => visible[id]),
-        "nota-prevision": visible.bus_forecast || visible.prediction_interval,
+        "nota-prevision": visible.bus_forecast || visible.prediction_interval || visible.trend_future,
+        "nota-tendencia": visible.trend_historical || visible.trend_future,
         "nota-intervalo": visible.prediction_interval,
     };
     let siguiente = 0;
@@ -184,8 +187,7 @@ async function descargar() {
         lienzo.width = 3200;
         lienzo.height = 1480;
         lienzo.getContext("2d").drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
-        const png = await new Promise(resolve => lienzo.toBlob(resolve, "image/png"));
-        if (!png) throw new Error("PNG vacío");
+        const png = await exportarPngLimitado(lienzo, imagen);
         const enlace = document.createElement("a");
         enlace.href = URL.createObjectURL(png);
         const {codigo, horizonte} = document.querySelector("main").dataset;
@@ -194,9 +196,9 @@ async function descargar() {
         enlace.download = `${codigo}-EFQM${periodo}${horizonte === "0" ? "" : `-${horizonte}a`}.png`;
         enlace.click();
         setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
-        estado.textContent = "";
+        estado.textContent = `PNG generado: ${png.size.toLocaleString("es-ES")} bytes.`;
     } catch (error) {
-        estado.textContent = "No se pudo generar el PNG.";
+        estado.textContent = "No se pudo generar el PNG dentro del límite de tamaño.";
     } finally {
         URL.revokeObjectURL(url);
     }
@@ -205,7 +207,10 @@ async function descargar() {
 const controles = [...casillas, ...cifras];
 const vista = new URLSearchParams(location.search).get("vista");
 if (vista && /^[01]+$/.test(vista)) {
-    const restaurada = vista.length === controles.length - 1 ? vista.slice(0, 9) + "1" + vista.slice(9) : vista;
+    const anterior = vista.length === 18 ? vista.slice(0, 9) + "1" + vista.slice(9) : vista;
+    const restaurada = anterior.length === 19
+        ? anterior.slice(0, 9) + "11" + anterior.slice(9, 10) + anterior.slice(10) + "00"
+        : anterior;
     if (restaurada.length === controles.length) {
         controles.forEach((control, i) => { control.checked = restaurada[i] === "1"; });
     }

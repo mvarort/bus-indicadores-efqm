@@ -12,7 +12,7 @@ import pandas as pd
 
 from datos import cargar, preparar
 from etiquetas import geometria_etiquetas, situar_estaticas
-from grafico import BARRAS, CONTROLES, ETIQUETAS_INICIALES, SEPARACION, exportar, grafico, svg_figura
+from grafico import BARRAS, CENTROS, CONTROLES, ETIQUETAS_INICIALES, SEPARACION, exportar, grafico, svg_figura
 from prevision import evaluar
 from intervalos import METODOS, evaluar_intervalos
 from revision_predictiva import MINIMOS_RECIENTE, estudiar, pronosticar
@@ -26,6 +26,7 @@ def pagina(config, codigo, datos, centros, root, version_selector):
     ajuste = config["indicadores"][codigo]
     fin = config["fin"]
     hist, miembros = preparar(datos, centros, config, codigo)
+    tendencia_historica = hist.bus.rolling(3, min_periods=3).mean()
     minimo, maximo = ajuste["limites_naturales"]
     prevision = ajuste["prevision"]
     if prevision["metodo"] != "validacion_temporal":
@@ -94,7 +95,7 @@ def pagina(config, codigo, datos, centros, root, version_selector):
         vista = panel.loc[:fin + horizonte]
         csv(vista, destino, f"serie{sufijo}.csv", index=True)
         dibujar_pagina(config, codigo, ajuste, vista, modelo_grafico, destino, horizonte, sufijo,
-                       nota_intervalo, version_selector, periodo_ajuste)
+                       nota_intervalo, version_selector, periodo_ajuste, tendencia_historica=tendencia_historica)
     for inicial, final in combinations_with_replacement(range(config["inicio"], fin + 1), 2):
         if (inicial, final) == (config["inicio"], fin):
             continue
@@ -103,7 +104,7 @@ def pagina(config, codigo, datos, centros, root, version_selector):
             vista = panel.loc[inicial:final + horizonte]
             dibujar_pagina(config, codigo, ajuste, vista, modelo_grafico, destino, horizonte, "",
                            nota_intervalo if horizonte else None, version_selector, periodo_ajuste,
-                           final_visible=final)
+                           final_visible=final, tendencia_historica=tendencia_historica)
 
 
 def opciones_anuales(inicio, fin, seleccionado, menor, mayor):
@@ -117,7 +118,7 @@ def opciones_anuales(inicio, fin, seleccionado, menor, mayor):
 
 
 def dibujar_pagina(config, codigo, ajuste, panel, modelo, destino, horizonte, sufijo,
-                  nota_intervalo, version_selector, periodo_ajuste, final_visible=None):
+                  nota_intervalo, version_selector, periodo_ajuste, final_visible=None, tendencia_historica=None):
     fin = config["fin"]
     inicial = int(panel.index[0])
     final = fin if final_visible is None else final_visible
@@ -127,7 +128,8 @@ def dibujar_pagina(config, codigo, ajuste, panel, modelo, destino, horizonte, su
                   ajuste["unidad"], modelo, ajuste["ilustrativos"], decimales=ajuste["decimales"],
                   maximo=ajuste["limites_naturales"][1], notas_indicador=ajuste["notas"],
                   polaridad=ajuste["polaridad"], unidad_porcentual=ajuste.get("formato") == "porcentaje",
-                  nota_intervalo=nota_intervalo, periodo_ajuste=periodo_ajuste, periodo_visible=periodo_visible)
+                  nota_intervalo=nota_intervalo, periodo_ajuste=periodo_ajuste, periodo_visible=periodo_visible,
+                  tendencia_historica=tendencia_historica)
     disposicion = geometria_etiquetas(fig)
     if final_visible is None:
         situar_estaticas(fig, disposicion)
@@ -144,12 +146,12 @@ def dibujar_pagina(config, codigo, ajuste, panel, modelo, destino, horizonte, su
         casillas = []
         for serie, nombre in opciones.items():
             marcada = " checked" if serie in ETIQUETAS_INICIALES else ""
-            if serie == "comparison_band":
+            if serie == "comparison_band" or serie.startswith("trend_"):
                 cifra = f'<input type="checkbox" data-etiqueta="{serie}" disabled hidden><span aria-hidden="true">—</span>'
             else:
                 cifra = f'<input type="checkbox" data-etiqueta="{serie}" aria-label="Cifras de {nombre}"{marcada}>'
             casillas.append(
-                f'<label><input type="checkbox" name="{serie}" checked> {nombre}</label>'
+                f'<label{" hidden" if serie == "trend_future" and not horizonte else ""}><input type="checkbox" name="{serie}" checked> {nombre}</label>'
                 + cifra
             )
         controles.append(
@@ -161,7 +163,7 @@ def dibujar_pagina(config, codigo, ajuste, panel, modelo, destino, horizonte, su
     geometria = {
         **disposicion, "escala": escala, "separacion": SEPARACION,
         "grupos": [[{"id": serie, "ancho": ancho, "origen": origen, "color": color}
-                    for (serie, _, ancho, color), origen in zip(grupo, (-.30, 0, .30))]
+                    for (serie, _, ancho, color), origen in zip(grupo, CENTROS)]
                    for grupo in BARRAS],
     }
     opciones = []
@@ -197,11 +199,16 @@ def main():
     (args.salida / "selector.js").write_bytes(script)
     colocacion = Path(__file__).with_name("colocacion.js").read_bytes()
     (args.salida / "colocacion.js").write_bytes(colocacion)
-    version_selector = sha256(script + colocacion).hexdigest()[:12]
-    (args.salida / "metodologia.md").write_text(
-        Path(__file__).with_name("metodologia.md").read_text(encoding="utf-8").replace("](datos_procesados/", "](NPRESTDOMIC/"),
-        encoding="utf-8"
-    )
+    png = Path(__file__).with_name("png.js").read_bytes()
+    (args.salida / "png.js").write_bytes(png)
+    version_selector = sha256(script + colocacion + png).hexdigest()[:12]
+    # En Pages los archivos técnicos viven en GitHub; las tablas, en cada lámina.
+    import re
+    metodologia = Path(__file__).with_name("metodologia.md").read_text(encoding="utf-8")
+    metodologia = metodologia.replace("](datos_procesados/", "](NPRESTDOMIC/")
+    metodologia = re.sub(r'\]\(([^):#]+\.(?:py|js|json))(#[^)]*)?\)',
+        lambda m: f'](https://github.com/mvarort/bus-indicadores-efqm/blob/main/{m[1]}{m[2] or ""})', metodologia)
+    (args.salida / "metodologia.md").write_text(metodologia, encoding="utf-8")
     enlaces = []
     for codigo, ajuste in config["indicadores"].items():
         pagina(config, codigo, datos, centros, args.salida, version_selector)

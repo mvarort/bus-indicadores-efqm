@@ -25,6 +25,8 @@ ROSADO = "#F8D6DC"
 TINTA = "#172637"
 SECUNDARIO = "#45566A"
 EXPORT_DPI = 200
+TENDENCIA = "#374151"
+PNG_OBJETIVO = 4_450_000
 
 
 CONTROLES = {
@@ -34,17 +36,19 @@ CONTROLES = {
                             "comparison_band": "Banda comparativa"},
     "Prospectiva": {"bus_forecast": "Previsión BUS", "target_future": "Meta futura",
                     "threshold_future": "Límite futuro"},
+    "Tendencias": {"trend_historical": "Tendencia histórica", "trend_future": "Tendencia futura"},
 }
 
 # Orden físico, anchura y color compartidos por el dibujo y la interfaz.
 BARRAS = (
-    (("threshold_historical", "limite", .18, LIMITE),
-     ("bus_actual", "bus", .36, BUS),
-     ("target_historical", "meta", .18, META)),
-    (("threshold_future", "limite", .18, LIMITE),
-     ("bus_forecast", "prevision", .36, BUS),
-     ("target_future", "meta", .18, META)),
+    (("bus_actual", "bus", .36, BUS),
+     ("target_historical", "meta", .18, META),
+     ("threshold_historical", "limite", .18, LIMITE)),
+    (("bus_forecast", "prevision", .36, BUS),
+     ("target_future", "meta", .18, META),
+     ("threshold_future", "limite", .18, LIMITE)),
 )
+CENTROS = (-.21, .09, .30)
 SEPARACION = .03
 ETIQUETAS_INICIALES = {"bus_actual", "bus_forecast"}
 
@@ -95,7 +99,7 @@ def rotular_comparacion(fig, ax, hist, fut, formato, formato_intervalo, nota_int
 
 
 def grafico(panel, fin, titulo, subtitulo, unidad, modelo, ilustrativos,
-            decimales=0, maximo=None, notas_indicador=(), polaridad="creciente", unidad_porcentual=False, nota_intervalo=None, periodo_ajuste=None, periodo_visible=None):
+            decimales=0, maximo=None, notas_indicador=(), polaridad="creciente", unidad_porcentual=False, nota_intervalo=None, periodo_ajuste=None, periodo_visible=None, tendencia_historica=None):
     sufijo = " %" if unidad_porcentual else ""
     def formato(valor):
         return numero(valor, decimales, sufijo)
@@ -109,6 +113,9 @@ def grafico(panel, fin, titulo, subtitulo, unidad, modelo, ilustrativos,
     ax = fig.add_axes([.072, .228, .908, .511])
     hist = panel.loc[:fin]
     fut = panel.loc[fin + 1:]
+    # El generador entrega la media calculada ANTES de recortar la vista.
+    suavizada = (hist.bus.reindex(range(int(hist.index.min()), fin + 1)).rolling(3, min_periods=3).mean()
+                 if tendencia_historica is None else tendencia_historica.reindex(hist.index))
     banda = ax.fill_between(hist.index, hist.benchmark, hist.referencia,
                            color=AZUL, alpha=ALFA_BANDA, linewidth=0, zorder=1)
     banda.set_gid("serie-comparison_band-historico")
@@ -134,7 +141,7 @@ def grafico(panel, fin, titulo, subtitulo, unidad, modelo, ilustrativos,
         destacados.set_gid("serie-reference-liderazgo")
 
     for periodo, futuro, grupo in [(hist, False, BARRAS[0]), (fut, True, BARRAS[1])]:
-        for (serie, columna, ancho, color), desplazamiento in zip(grupo, (-.30, 0, .30)):
+        for (serie, columna, ancho, color), desplazamiento in zip(grupo, CENTROS):
             estilo = {"color": color}
             previsiones = serie == "bus_forecast"
             if futuro:
@@ -155,17 +162,28 @@ def grafico(panel, fin, titulo, subtitulo, unidad, modelo, ilustrativos,
         intervalos = fut[["prediccion_inferior_95", "prediccion_superior_95"]].dropna()
         for year, lo, hi in intervalos.itertuples():
             linea, = ax.plot(
-                [year-.075, year+.075, float("nan"), year, year, float("nan"), year-.075, year+.075],
+                [year+CENTROS[0]-.075, year+CENTROS[0]+.075, float("nan"), year+CENTROS[0], year+CENTROS[0], float("nan"), year+CENTROS[0]-.075, year+CENTROS[0]+.075],
                 [lo, lo, float("nan"), lo, hi, float("nan"), hi, hi],
                 color=GRIS_INTERVALO, linewidth=.8, zorder=6,
             )
             linea.set_gid(f"serie-prediction_interval-{year}")
         columnas_escala.append("prediccion_superior_95")
     if nota_intervalo is not None:
-        puntos, = ax.plot(fut.index, fut.prevision, linestyle="none", marker="o",
+        puntos, = ax.plot(fut.index + CENTROS[0], fut.prevision, linestyle="none", marker="o",
                           markersize=4, markerfacecolor="white", markeredgecolor=GRIS_INTERVALO,
                           markeredgewidth=.85, zorder=6.5)
         puntos.set_gid("serie-bus_forecast-punto")
+
+    tendencias = []
+    for serie, valores, trazo, nombre in [
+        ("trend_historical", suavizada, "-", "Tendencia histórica"),
+        ("trend_future", fut.prevision, "--", "Tendencia futura"),
+    ]:
+        linea, = ax.plot(valores.index, valores, color=TENDENCIA, linewidth=2.2,
+                         linestyle=trazo, marker="None", zorder=6.6, label=nombre)
+        linea.set_gid(f"serie-{serie}-linea")
+        if serie != "trend_future" or not fut.empty:
+            tendencias.append((serie, linea))
 
     superior = panel[columnas_escala].max().max()
     ax.set_ylim(0, maximo if maximo is not None else max(superior * 1.13, 1e-9))
@@ -209,9 +227,10 @@ def grafico(panel, fin, titulo, subtitulo, unidad, modelo, ilustrativos,
             [], [], color=GRIS_INTERVALO, linestyle="none", marker=SIMBOLO_INTERVALO,
             markersize=10, markeredgewidth=.8, label="Intervalo de predicción (95 %)",
         )))
+    elementos.extend(tendencias)
     leyenda = fig.legend(handles=[handle for _, handle in elementos],
                          loc="upper left", bbox_to_anchor=(.047, .842),
-                         borderaxespad=0, ncols=len(elementos), frameon=False, fontsize=9.5,
+                         borderaxespad=0, ncols=5, frameon=False, fontsize=9.5,
                          columnspacing=1.65, handlelength=1.6, labelcolor=TINTA)
     for (serie, _), muestra, etiqueta in zip(elementos, leyenda.legend_handles, leyenda.get_texts()):
         muestra.set_gid(f"leyenda-{serie}-muestra")
@@ -228,11 +247,12 @@ def grafico(panel, fin, titulo, subtitulo, unidad, modelo, ilustrativos,
         ("banda", "La banda no es un intervalo de confianza estadístico ni una zona de excelencia."),
         ("plan", "Metas y límites ilustrativos." if ilustrativos else "Metas y límites oficiales."),
         ("prevision", f"Previsión mediante {modelo.lower()}{periodo}. Estimaciones sujetas a incertidumbre."),
+        ("tendencia", "Tendencia histórica: media móvil retrospectiva de 3 años, descriptiva. Tendencia futura: previsiones del modelo, sin unión entre tramos."),
     ]
     if periodo_visible:
         notas[0] = ("fuente", f"Fuente  REBIUN Data Explorer. Histórico mostrado: {periodo_visible}.")
     if fut.empty and periodo_ajuste:
-        notas[-1] = ("solo-historico", f"Ajuste predictivo: {periodo_ajuste}. Prospectiva oculta por el recorte del histórico.")
+        notas[4] = ("solo-historico", f"Ajuste predictivo: {periodo_ajuste}. Prospectiva oculta por el recorte del histórico.")
     if nota_intervalo:
         notas.append(("intervalo", "Intervalo de predicción del 95 % nominal (remates grises). Cobertura sin calibrar con esta muestra."))
     elif nota_intervalo is not None:
@@ -249,7 +269,17 @@ def grafico(panel, fin, titulo, subtitulo, unidad, modelo, ilustrativos,
 
 def exportar(fig, destino, sufijo=""):
     """Exporta la misma composición al PNG principal y al SVG vectorial."""
-    fig.savefig(destino / f"grafica{sufijo}.png", dpi=EXPORT_DPI)
+    from io import BytesIO
+    dpi = EXPORT_DPI
+    while True:
+        salida = BytesIO()
+        fig.savefig(salida, format="png", dpi=dpi, pil_kwargs={"optimize": True, "compress_level": 9})
+        if salida.tell() <= PNG_OBJETIVO:
+            (destino / f"grafica{sufijo}.png").write_bytes(salida.getvalue())
+            break
+        dpi *= .9
+        if dpi < 40:
+            raise ValueError("No se pudo exportar un PNG legible bajo el límite")
     (destino / f"grafica{sufijo}.svg").write_text(svg_figura(fig), encoding="utf-8")
 
 

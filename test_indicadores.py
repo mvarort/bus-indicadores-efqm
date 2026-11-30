@@ -145,8 +145,8 @@ class Indicadores(unittest.TestCase):
         for futuro, grupos in [(False, barras[:3]), (True, barras[3:])]:
             panel = self.serie.loc[2026:] if futuro else self.serie.loc[:2025]
             for grupo, col, ancho, offset, color in zip(
-                grupos, ("limite", "prevision" if futuro else "bus", "meta"),
-                (.18, .36, .18), (-.30, 0, .30), (LIMITE, BUS, META),
+                grupos, ("prevision" if futuro else "bus", "meta", "limite"),
+                (.36, .18, .18), (-.21, .09, .30), (BUS, META, LIMITE),
             ):
                 self.assertEqual(len(grupo), len(panel))
                 for (year, val), rect in zip(panel[col].items(), grupo.patches):
@@ -163,12 +163,12 @@ class Indicadores(unittest.TestCase):
                     else:
                         self.assertEqual(rect.get_facecolor(), to_rgba(color))
         self.assertEqual(ax.get_ylim()[0], 0)
-        self.assertEqual(len(ax.lines), 3)
+        self.assertEqual(len(ax.lines), 5)
         self.assertEqual(numero(435759.5), "435.759,5")
         fig.canvas.draw()
         renderer = fig.canvas.get_renderer()
         etiquetas = [t for t in ax.texts if hasattr(t, "xy") and t.get_visible()]
-        rectangulos = [*barras[1].patches, *barras[4].patches]
+        rectangulos = [*barras[0].patches, *barras[3].patches]
         self.assertEqual(len(etiquetas), 13)
         for etiqueta, rect in zip(etiquetas, rectangulos):
             self.assertGreater(etiqueta.get_zorder(), ax.lines[0].get_zorder())
@@ -367,11 +367,11 @@ class Indicadores(unittest.TestCase):
         html = (self.distribucion / "index.html").read_text(encoding="utf-8")
         self.assertIn("<h1>Indicadores EFQM 2028</h1>", html)
         self.assertIn('<svg ', html)
-        self.assertEqual(html.count('<fieldset>'), 3)
+        self.assertEqual(html.count('<fieldset>'), 4)
         for opciones in CONTROLES.values():
             for serie, nombre in opciones.items():
                 self.assertIn(f'name="{serie}" checked> {nombre}', html)
-                if serie != "comparison_band":
+                if serie != "comparison_band" and not serie.startswith("trend_"):
                     self.assertIn(f'data-etiqueta="{serie}" aria-label="Cifras de {nombre}"', html)
         self.assertNotIn("etiqueta-comparison_band-fila", html)
         self.assertNotIn("etiqueta-prediction_interval-inf-fila", html)
@@ -395,3 +395,53 @@ class Indicadores(unittest.TestCase):
             "350.602", "365.118", "354.793",
         ]:
             self.assertIn(contenido, svg)
+
+    def test_tendencias_sin_recalcular_previsiones(self):
+        from grafico import TENDENCIA
+        from etiquetas import geometria_etiquetas
+        for codigo, ajuste in self.config["indicadores"].items():
+            carpeta = self.distribucion.parent / codigo
+            completo = pd.read_csv(carpeta / "serie-5.csv", index_col="Anio", sep=";", decimal=",")
+            suavizada = completo.loc[:2025, "bus"].rolling(3, min_periods=3).mean()
+            self.assertTrue(suavizada.loc[:2017].isna().all())
+            for inicio, fin, horizonte in [(2016, 2025, 3), (2022, 2025, 5), (2019, 2022, 0), (2020, 2020, 0)]:
+                with self.subTest(codigo=codigo, inicio=inicio, fin=fin, horizonte=horizonte):
+                    panel = completo.loc[inicio:fin+horizonte]
+                    fig = grafico(panel, fin, ajuste["titulo"], "Prueba", ajuste["unidad"],
+                                  "Modelo publicado", True, tendencia_historica=suavizada,
+                                  maximo=ajuste["limites_naturales"][1])
+                    lineas = {a.get_gid(): a for a in fig.axes[0].lines}
+                    hist = lineas["serie-trend_historical-linea"]
+                    fut = lineas["serie-trend_future-linea"]
+                    np.testing.assert_allclose(hist.get_ydata(), suavizada.loc[inicio:fin], equal_nan=True)
+                    np.testing.assert_allclose(fut.get_ydata(), panel.loc[fin+1:, "prevision"])
+                    self.assertEqual(list(hist.get_xdata()), list(range(inicio, fin+1)))
+                    self.assertTrue(all(y > fin for y in fut.get_xdata()))
+                    self.assertFalse(hist.is_dashed())
+                    self.assertTrue(fut.is_dashed())
+                    for linea in [hist, fut]:
+                        self.assertEqual(linea.get_color(), TENDENCIA)
+                        self.assertEqual(linea.get_marker(), "None")
+                        self.assertGreater(linea.get_linewidth(), lineas["serie-benchmark-historico"].get_linewidth())
+                    geometria = geometria_etiquetas(fig)
+                    self.assertIn("trend_historical", geometria["segmentos"])
+                    if horizonte:
+                        self.assertTrue(geometria["segmentos"]["trend_future"])
+                    fig.clear()
+            for sufijo in ["", "-5"]:
+                archivo = carpeta / f"grafica{sufijo}.png"
+                self.assertLessEqual(archivo.stat().st_size, 4_450_000)
+            recorte = (carpeta / "historico-2022-2025-5.html").read_text(encoding="utf-8")
+            self.assertIn('id="serie-trend_historical-linea"', recorte)
+            self.assertIn('name="trend_future" checked', recorte)
+
+    def test_media_descriptiva_no_rellena_ausencias(self):
+        # La ventana exige tres campañas consecutivas, también en el adaptador.
+        panel = self.serie.copy()
+        panel.loc[2018, "bus"] = float("nan")
+        ajuste = self.config["indicadores"]["NPRESTDOMIC"]
+        fig = grafico(panel, 2025, ajuste["titulo"], "Prueba", "Préstamos", "Modelo", True)
+        linea = next(a for a in fig.axes[0].lines if a.get_gid() == "serie-trend_historical-linea")
+        valores = pd.Series(linea.get_ydata(), index=linea.get_xdata())
+        self.assertTrue(valores.loc[2018:2020].isna().all())
+        self.assertAlmostEqual(valores.loc[2021], panel.loc[2019:2021, "bus"].mean())
