@@ -184,8 +184,8 @@ def grafico(panel, fin, titulo, subtitulo, unidad, modelo, ilustrativos,
 
     tendencias = []
     for serie, valores, trazo, nombre in [
-        ("trend_historical", historica, (0, (1.2, 2.1)), "Recta histórica descriptiva"),
-        ("trend_future", recta_descriptiva(fut.prevision), "--", "Recta de previsiones"),
+        ("trend_historical", historica, "--", "Recta histórica descriptiva"),
+        ("trend_future", recta_descriptiva(fut.prevision), (0, (1.2, 2.1)), "Recta de previsiones"),
     ]:
         linea, = ax.plot(valores.index, valores, color=TENDENCIA, linewidth=2.2,
                          linestyle=trazo, marker="None", zorder=6.6, label=nombre)
