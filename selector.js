@@ -233,8 +233,8 @@ if (prospectiva.hidden && [...prospectiva.options].some(opcion => opcion.value =
 function cambiarVista() {
     if (Number(inicial.value) > Number(final.value)) return;
     const horizonte = prospectiva.value;
-    const conProspectiva = final.value === limites.finDisponible;
-    const completo = conProspectiva && inicial.value === limites.inicioDisponible;
+    const conProspectiva = true;
+    const completo = final.value === limites.finDisponible && inicial.value === limites.inicioDisponible;
     const alternativo = horizonte !== limites.horizonteInicial;
     const archivo = completo ? (alternativo ? `${horizonte}.html` : "") :
         `historico-${inicial.value}-${final.value}${conProspectiva && alternativo ? `-${horizonte}` : ""}.html`;

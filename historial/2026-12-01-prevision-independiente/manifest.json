@@ -1,0 +1,321 @@
+{
+  "fecha": "2026-12-01",
+  "revision": "a0f463f7ed8116f5692d9912e0969d5b6af91351",
+  "archivos": [
+    {
+      "origen": "indicadores.json",
+      "copia": "indicadores.json",
+      "sha256": "fa8428343458920e817c782aef262576bee164557739b5c8a1244ce668fe8888"
+    },
+    {
+      "origen": "generar.py",
+      "copia": "generar.py.txt",
+      "sha256": "79b141c005df684d8784483e30959a4f96602a70c7b195cf7150949d998ea588"
+    },
+    {
+      "origen": "grafico.py",
+      "copia": "grafico.py.txt",
+      "sha256": "1e3613e95fa1359cc9136fb481bf89c2d36b8ca11e16cf585ece1ccb2acae72a"
+    },
+    {
+      "origen": "selector.js",
+      "copia": "selector.js",
+      "sha256": "f50899b31487caf8fd24129d3fcbc9be37b08de3ec2f920ed70c86b2e2616aec"
+    },
+    {
+      "origen": "tooltips.py",
+      "copia": "tooltips.py.txt",
+      "sha256": "87dc27a9e68197641364a5e8760c728bc9ac190cd6959f874e1ae3eed4e25db2"
+    },
+    {
+      "origen": "metodologia.md",
+      "copia": "metodologia.md",
+      "sha256": "6db5ca28319b98c43ded993d03cb31f474f71adf433d8f5c7ede7f1029f822c4"
+    },
+    {
+      "origen": "test_indicadores.py",
+      "copia": "test_indicadores.py.txt",
+      "sha256": "bc5221e547d32b844c4d6b737ca95d0291ed83bb7e5a44b93e6bdc0613cf3ed8"
+    },
+    {
+      "origen": "site/NMONPAGOLIC/ajuste-publicado.csv",
+      "copia": "site/NMONPAGOLIC/ajuste-publicado.csv",
+      "sha256": "2d9c59b4141bbb97d48059dfa475f9c8817de64859ccd53c054635738dfca76d"
+    },
+    {
+      "origen": "site/NMONPAGOLIC/cobertura-intervalos.csv",
+      "copia": "site/NMONPAGOLIC/cobertura-intervalos.csv",
+      "sha256": "a69180a4fa4d7f4861bacf0cb8c4eaecf665fede278d0b80333c4aaa025047ea"
+    },
+    {
+      "origen": "site/NMONPAGOLIC/diagnostico-serie.csv",
+      "copia": "site/NMONPAGOLIC/diagnostico-serie.csv",
+      "sha256": "5b04568b228a1668142318e71679db9de94a461fdb6cbc3f6346903ca8f5ebc4"
+    },
+    {
+      "origen": "site/NMONPAGOLIC/errores-validacion.csv",
+      "copia": "site/NMONPAGOLIC/errores-validacion.csv",
+      "sha256": "9623a7405be05d786c8380c44715127923a55b48ca49767f775b84b459e90d45"
+    },
+    {
+      "origen": "site/NMONPAGOLIC/grupo.csv",
+      "copia": "site/NMONPAGOLIC/grupo.csv",
+      "sha256": "5be4f1b9d54a06656a8b4bf3cbb06820caf475e26da44fe7ac36a41fc099f46f"
+    },
+    {
+      "origen": "site/NMONPAGOLIC/revision-candidatos.csv",
+      "copia": "site/NMONPAGOLIC/revision-candidatos.csv",
+      "sha256": "26fb6c54233dd6517716b855f45d82b5f82fa34fef9e76261dd4ff3d27879378"
+    },
+    {
+      "origen": "site/NMONPAGOLIC/revision-errores.csv",
+      "copia": "site/NMONPAGOLIC/revision-errores.csv",
+      "sha256": "1bbf6eb22d4cfde479aae5fcc3a60e7c3df6e90c935561c55a532123646c1ad0"
+    },
+    {
+      "origen": "site/NMONPAGOLIC/revision-escenarios.csv",
+      "copia": "site/NMONPAGOLIC/revision-escenarios.csv",
+      "sha256": "411cb427d6b6eace086a83aaf3718c687e808601ea1555a00c361a605c7f8118"
+    },
+    {
+      "origen": "site/NMONPAGOLIC/revision-metricas.csv",
+      "copia": "site/NMONPAGOLIC/revision-metricas.csv",
+      "sha256": "b6aa6b07d5bd7aa7c9dccaeb667118baddb83695fe59e93d9ca024ba2ae3dd90"
+    },
+    {
+      "origen": "site/NMONPAGOLIC/seleccion.csv",
+      "copia": "site/NMONPAGOLIC/seleccion.csv",
+      "sha256": "bb4aadc70b7454572457b778fba6955d453ab3940361b99fe88a82085e868329"
+    },
+    {
+      "origen": "site/NMONPAGOLIC/serie-5.csv",
+      "copia": "site/NMONPAGOLIC/serie-5.csv",
+      "sha256": "bb1e52561ced8ee780a3546ff5306eb0959893b51f59938239a5dd1018811a55"
+    },
+    {
+      "origen": "site/NMONPAGOLIC/serie.csv",
+      "copia": "site/NMONPAGOLIC/serie.csv",
+      "sha256": "fe8979fff6c702f8a0ec203ae6eac6576f686f312443a96f578d5816d5f7b21a"
+    },
+    {
+      "origen": "site/NMONPAGOLIC/validacion-intervalos.csv",
+      "copia": "site/NMONPAGOLIC/validacion-intervalos.csv",
+      "sha256": "0cc0cd0dd963c9f18e12f1c3a435d68cff0f979dbcd5e5992bd45b51f9c3c2f8"
+    },
+    {
+      "origen": "site/NMONPAGOLIC/validacion.csv",
+      "copia": "site/NMONPAGOLIC/validacion.csv",
+      "sha256": "f69b369ce78311eafeec5130ffc9a4a928c667810ed570e3a48b283e991de23d"
+    },
+    {
+      "origen": "site/NPRESTDOMIC/ajuste-publicado.csv",
+      "copia": "site/NPRESTDOMIC/ajuste-publicado.csv",
+      "sha256": "f6d6358a05befc4df6e9a560048dbdbf52f5f47a88dc1184c0685a2ddf4d6e09"
+    },
+    {
+      "origen": "site/NPRESTDOMIC/cobertura-intervalos.csv",
+      "copia": "site/NPRESTDOMIC/cobertura-intervalos.csv",
+      "sha256": "c1d5aa4efd40dce008b2454db27a8079c827458b75fd06013b1f9d1447f0ada8"
+    },
+    {
+      "origen": "site/NPRESTDOMIC/diagnostico-serie.csv",
+      "copia": "site/NPRESTDOMIC/diagnostico-serie.csv",
+      "sha256": "b1da107a38d693493853f5f023da61cccc0fcf6507fe51b2368550eb54690f54"
+    },
+    {
+      "origen": "site/NPRESTDOMIC/errores-validacion.csv",
+      "copia": "site/NPRESTDOMIC/errores-validacion.csv",
+      "sha256": "16ef94df0efcaa120e2bec0b13878166a506d567ad7366257f020a088721c8e3"
+    },
+    {
+      "origen": "site/NPRESTDOMIC/grupo.csv",
+      "copia": "site/NPRESTDOMIC/grupo.csv",
+      "sha256": "8a08814eba89e94ac0846b9629fbdefa66fa3641036b948c8ecc079a9d916841"
+    },
+    {
+      "origen": "site/NPRESTDOMIC/revision-candidatos.csv",
+      "copia": "site/NPRESTDOMIC/revision-candidatos.csv",
+      "sha256": "6cb1ef0bdb05bf234954c3f7a3abfbbdf2b760da945d50305ece39b6d8880cbe"
+    },
+    {
+      "origen": "site/NPRESTDOMIC/revision-errores.csv",
+      "copia": "site/NPRESTDOMIC/revision-errores.csv",
+      "sha256": "4223c1af3d565c15d1149711a3c1b5dc0ac6279d7f2be3195ebf2d7655f01214"
+    },
+    {
+      "origen": "site/NPRESTDOMIC/revision-escenarios.csv",
+      "copia": "site/NPRESTDOMIC/revision-escenarios.csv",
+      "sha256": "a48a8012f6295b7ecf546bc1317ea21ea168cdf0d68f21a7bbba237d5538d639"
+    },
+    {
+      "origen": "site/NPRESTDOMIC/revision-metricas.csv",
+      "copia": "site/NPRESTDOMIC/revision-metricas.csv",
+      "sha256": "54cf752f073494220f0a5f35d5659c1ed52b66961cf27714d2d670ea71506d03"
+    },
+    {
+      "origen": "site/NPRESTDOMIC/seleccion.csv",
+      "copia": "site/NPRESTDOMIC/seleccion.csv",
+      "sha256": "2f8d04f086352d63d676f0ed8dbdfc0d7020a881e7a0acee0b20d20e71e21f09"
+    },
+    {
+      "origen": "site/NPRESTDOMIC/serie-5.csv",
+      "copia": "site/NPRESTDOMIC/serie-5.csv",
+      "sha256": "371e24441f98190b8f39cbb9ea91e3983334c2be9fdb8ecddf415e88f7ff45fb"
+    },
+    {
+      "origen": "site/NPRESTDOMIC/serie.csv",
+      "copia": "site/NPRESTDOMIC/serie.csv",
+      "sha256": "10b8392145b5252873cb39a3506dda5880c395d0039b3a8e9c23aeade2ebd3e5"
+    },
+    {
+      "origen": "site/NPRESTDOMIC/validacion-intervalos.csv",
+      "copia": "site/NPRESTDOMIC/validacion-intervalos.csv",
+      "sha256": "90a2f44ccb1c7d0b669dbb669e55177cca1cefd9adb5e9703797cf2198cf8d19"
+    },
+    {
+      "origen": "site/NPRESTDOMIC/validacion.csv",
+      "copia": "site/NPRESTDOMIC/validacion.csv",
+      "sha256": "17f8e47283df07ac63333368e6ad34f3494ed1e409de48c4c85af34ac17d5699"
+    },
+    {
+      "origen": "site/PCT_GASTO_ELECTRONICO/ajuste-publicado.csv",
+      "copia": "site/PCT_GASTO_ELECTRONICO/ajuste-publicado.csv",
+      "sha256": "f62d04430afebd03c9c629617a61ad3f3090165a71172449b50da73c89351917"
+    },
+    {
+      "origen": "site/PCT_GASTO_ELECTRONICO/cobertura-intervalos.csv",
+      "copia": "site/PCT_GASTO_ELECTRONICO/cobertura-intervalos.csv",
+      "sha256": "2a0d56286b47c1f97d7226c0bc7342af4ff95c30d53e22a5a4d621a3d7927fcb"
+    },
+    {
+      "origen": "site/PCT_GASTO_ELECTRONICO/diagnostico-serie.csv",
+      "copia": "site/PCT_GASTO_ELECTRONICO/diagnostico-serie.csv",
+      "sha256": "70883af7d77fc092cfc2f6ef6b76f6c00e0cb081b6cce1c039f3f31a18b9a990"
+    },
+    {
+      "origen": "site/PCT_GASTO_ELECTRONICO/errores-validacion.csv",
+      "copia": "site/PCT_GASTO_ELECTRONICO/errores-validacion.csv",
+      "sha256": "e294c0b172d6b60f11a2f8115dda10b94aebc0b1531520de5602c07658ecd8c3"
+    },
+    {
+      "origen": "site/PCT_GASTO_ELECTRONICO/grupo.csv",
+      "copia": "site/PCT_GASTO_ELECTRONICO/grupo.csv",
+      "sha256": "a5de047d151b033be8c8f8341f222611a8ac6d3d6a724a1504300f6b7aaee5fa"
+    },
+    {
+      "origen": "site/PCT_GASTO_ELECTRONICO/revision-candidatos.csv",
+      "copia": "site/PCT_GASTO_ELECTRONICO/revision-candidatos.csv",
+      "sha256": "3bcf6cdce3e0c185f0e8f05c6135ef8c396e41b81f23cc875b68fa65fea6bef0"
+    },
+    {
+      "origen": "site/PCT_GASTO_ELECTRONICO/revision-errores.csv",
+      "copia": "site/PCT_GASTO_ELECTRONICO/revision-errores.csv",
+      "sha256": "c46c53dd101e5f40ec0c6f780b4962eb6a599af996e0b7955d4ebe27875f64c9"
+    },
+    {
+      "origen": "site/PCT_GASTO_ELECTRONICO/revision-escenarios.csv",
+      "copia": "site/PCT_GASTO_ELECTRONICO/revision-escenarios.csv",
+      "sha256": "d48113b4e7c5b11e5a20bd2f298c07e1f3850ac2b310668ac66fc78272735cfe"
+    },
+    {
+      "origen": "site/PCT_GASTO_ELECTRONICO/revision-metricas.csv",
+      "copia": "site/PCT_GASTO_ELECTRONICO/revision-metricas.csv",
+      "sha256": "b0b39f976e98bc7b324dc71be1d750faaf6f53c9536a1af4796dd83fdeb24ab4"
+    },
+    {
+      "origen": "site/PCT_GASTO_ELECTRONICO/seleccion.csv",
+      "copia": "site/PCT_GASTO_ELECTRONICO/seleccion.csv",
+      "sha256": "4f6c4b446dbbe4294f00f9cdf330a9fa123629807062acf0c408d119484df3e8"
+    },
+    {
+      "origen": "site/PCT_GASTO_ELECTRONICO/serie-5.csv",
+      "copia": "site/PCT_GASTO_ELECTRONICO/serie-5.csv",
+      "sha256": "4217e40230d02f63986e0d62227a47b0abd12cae5eb932c5aaa60fd838049052"
+    },
+    {
+      "origen": "site/PCT_GASTO_ELECTRONICO/serie.csv",
+      "copia": "site/PCT_GASTO_ELECTRONICO/serie.csv",
+      "sha256": "9a686f29c409f4f4b272c52cc6d11c8618948e47c26cfb7eac1da57fda050428"
+    },
+    {
+      "origen": "site/PCT_GASTO_ELECTRONICO/validacion-intervalos.csv",
+      "copia": "site/PCT_GASTO_ELECTRONICO/validacion-intervalos.csv",
+      "sha256": "413ace165137eccabd3d5b5ef9fe968b14d9d5a72b46e71b8b31bd9660c92615"
+    },
+    {
+      "origen": "site/PCT_GASTO_ELECTRONICO/validacion.csv",
+      "copia": "site/PCT_GASTO_ELECTRONICO/validacion.csv",
+      "sha256": "6f849f011dec585b16390ce69510f9a21c3ea31fd7982f0c3de249304a704d4d"
+    },
+    {
+      "origen": "site/USUARIOS_POR_PUESTO/ajuste-publicado.csv",
+      "copia": "site/USUARIOS_POR_PUESTO/ajuste-publicado.csv",
+      "sha256": "0f9cd133ad3371ac6195c989ab78938d0c79f33bc92bf681c8b3e0186a1838a0"
+    },
+    {
+      "origen": "site/USUARIOS_POR_PUESTO/cobertura-intervalos.csv",
+      "copia": "site/USUARIOS_POR_PUESTO/cobertura-intervalos.csv",
+      "sha256": "53d133cd92f02bf42938076a90a0e2cda82ebbb04da47ab7c8e1dd4e8a609ac9"
+    },
+    {
+      "origen": "site/USUARIOS_POR_PUESTO/diagnostico-serie.csv",
+      "copia": "site/USUARIOS_POR_PUESTO/diagnostico-serie.csv",
+      "sha256": "ef5f9e197b880344866d14e8f51608f17beb281230adf6216dab218db286b1ed"
+    },
+    {
+      "origen": "site/USUARIOS_POR_PUESTO/errores-validacion.csv",
+      "copia": "site/USUARIOS_POR_PUESTO/errores-validacion.csv",
+      "sha256": "3e44f339441ca15bd1fc9042217e580c0ffcf321bc48338cd3563f81b42da0fb"
+    },
+    {
+      "origen": "site/USUARIOS_POR_PUESTO/grupo.csv",
+      "copia": "site/USUARIOS_POR_PUESTO/grupo.csv",
+      "sha256": "8c4af76930a56d81d808dc1bda7994cf2777c89fe6778660e5eb15eeac1675e3"
+    },
+    {
+      "origen": "site/USUARIOS_POR_PUESTO/revision-candidatos.csv",
+      "copia": "site/USUARIOS_POR_PUESTO/revision-candidatos.csv",
+      "sha256": "d8cf4fafa9ab14ab70eb61ab83528a9a0356f969968244a8237c8ac300090590"
+    },
+    {
+      "origen": "site/USUARIOS_POR_PUESTO/revision-errores.csv",
+      "copia": "site/USUARIOS_POR_PUESTO/revision-errores.csv",
+      "sha256": "a1bec84575519b4388aaa370be967c33caa78d86fd341fcda2e4ef01284eeb6a"
+    },
+    {
+      "origen": "site/USUARIOS_POR_PUESTO/revision-escenarios.csv",
+      "copia": "site/USUARIOS_POR_PUESTO/revision-escenarios.csv",
+      "sha256": "286658e76707647674c9f26ea641eb8b08cb9ee0ef4741750c1c786964447c1f"
+    },
+    {
+      "origen": "site/USUARIOS_POR_PUESTO/revision-metricas.csv",
+      "copia": "site/USUARIOS_POR_PUESTO/revision-metricas.csv",
+      "sha256": "27fea61bade0ad1c26b534746bf2844a9882570c03ceeab658e9c7bea3ffc043"
+    },
+    {
+      "origen": "site/USUARIOS_POR_PUESTO/seleccion.csv",
+      "copia": "site/USUARIOS_POR_PUESTO/seleccion.csv",
+      "sha256": "c6b949bd5c5a3d5bdb51d003d54b91f4865d7ebea0c0856afa2c1195eca45004"
+    },
+    {
+      "origen": "site/USUARIOS_POR_PUESTO/serie-5.csv",
+      "copia": "site/USUARIOS_POR_PUESTO/serie-5.csv",
+      "sha256": "8ec19e951f2d75d7650f033951b807f670cbb92b1498714c8c597e5ff5e49957"
+    },
+    {
+      "origen": "site/USUARIOS_POR_PUESTO/serie.csv",
+      "copia": "site/USUARIOS_POR_PUESTO/serie.csv",
+      "sha256": "e1b03ffd33cec1959dff2b2c2ede9cd9fccaf62b2d220a3c4d987545edfd8f9d"
+    },
+    {
+      "origen": "site/USUARIOS_POR_PUESTO/validacion-intervalos.csv",
+      "copia": "site/USUARIOS_POR_PUESTO/validacion-intervalos.csv",
+      "sha256": "b6194880ed14cac154a2e0b6b9e0e24cd243b8c097dacc8494220fadf03a3a6d"
+    },
+    {
+      "origen": "site/USUARIOS_POR_PUESTO/validacion.csv",
+      "copia": "site/USUARIOS_POR_PUESTO/validacion.csv",
+      "sha256": "b9b15add285014378719cfd59102b352e4246c34c037ed1417ec817204b006d7"
+    }
+  ]
+}

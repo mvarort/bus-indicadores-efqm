@@ -77,7 +77,7 @@ def rotular_barras(ax, valores, serie, futuro, desplazamiento, color, formato):
     """Muestra las cifras de la BUS por defecto y prepara las de meta y límite."""
     bus = serie in ETIQUETAS_INICIALES
     tinta = color if futuro else "white"
-    for year, value in valores.items():
+    for year, value in valores.dropna().items():
         etiqueta = ax.annotate(
             formato(value), (year + desplazamiento, value), xytext=(0, -7),
             textcoords="offset points", ha="center", va="top", rotation=90,
@@ -126,7 +126,9 @@ def grafico(panel, fin, titulo, subtitulo, unidad, modelo, ilustrativos,
     ax = fig.add_axes([.072, .228, .908, .511])
     hist = panel.loc[:fin]
     fut = panel.loc[fin + 1:]
-    historica = recta_descriptiva(hist.bus)
+    historica = hist.recta_ajustada if "recta_ajustada" in panel else recta_descriptiva(hist.bus)
+    # Mismo ajuste matemático, dos tramos visuales sin segmento de unión.
+    proyectada = fut.prevision if "recta_ajustada" in panel else recta_descriptiva(fut.prevision)
     referencias = {}
     for serie, columna, nombre, color, marcador, tamano in [
         ("benchmark", "benchmark", "Benchmark", BENCHMARK, "s", 6),
@@ -157,7 +159,7 @@ def grafico(panel, fin, titulo, subtitulo, unidad, modelo, ilustrativos,
                           "edgecolor": color, "linewidth": 1.1}
                 if previsiones:
                     estilo["hatch"] = "///"
-            valores = periodo[columna]
+            valores = periodo[columna].dropna()
             barras = ax.bar(valores.index + desplazamiento, valores, width=ancho, zorder=3, **estilo)
             for year, barra in zip(valores.index, barras):
                 barra.set_gid(f"serie-{serie}-barra-{year}")
@@ -185,7 +187,7 @@ def grafico(panel, fin, titulo, subtitulo, unidad, modelo, ilustrativos,
     tendencias = []
     for serie, valores, trazo, nombre in [
         ("trend_historical", historica, "--", "Recta histórica descriptiva"),
-        ("trend_future", recta_descriptiva(fut.prevision), (0, (1.2, 2.1)), "Recta de previsiones"),
+        ("trend_future", proyectada, (0, (1.2, 2.1)), "Recta de previsiones"),
     ]:
         linea, = ax.plot(valores.index, valores, color=TENDENCIA, linewidth=2.2,
                          linestyle=trazo, marker="None", zorder=6.6, label=nombre)
@@ -254,18 +256,22 @@ def grafico(panel, fin, titulo, subtitulo, unidad, modelo, ilustrativos,
         ("comparacion", f"Cuadrado: Benchmark, mediana del grupo comparador excluida la BUS. Triángulo: Referencia del grupo, {descripcion_referencia}, incluida la BUS."),
         ("plan", "Metas y límites ilustrativos." if ilustrativos else "Metas y límites oficiales."),
         ("prevision", f"Previsión mediante {modelo.lower()}{periodo}. Estimaciones sujetas a incertidumbre."),
-        ("tendencia", "Rectas descriptivas: histórico mostrado y previsiones vigentes, ajustados por separado. Barras previstas y modelo predictivo independientes."),
+        ("tendencia", "Un único ajuste lineal, dos tramos separados: discontinuo en histórico y puntos en futuro. Sin segmento de unión entre ambos."),
     ]
     if periodo_visible:
         notas[0] = ("fuente", f"Fuente  REBIUN Data Explorer. Histórico mostrado: {periodo_visible}.")
     if fut.empty and periodo_ajuste:
         notas[3] = ("solo-historico", f"Ajuste predictivo: {periodo_ajuste}. Prospectiva oculta por el recorte del histórico.")
     if len(hist.bus.dropna()) < 2:
-        notas[4] = ("tendencia", "Recta histórica no estimable con un solo año. No se inventa una pendiente.")
+        notas[4] = ("tendencia", "Con un solo año no se estiman pendiente ni previsión. Seleccione al menos dos observaciones.")
     if nota_intervalo:
         notas.append(("intervalo", "Intervalo de predicción del 95 % nominal (remates grises). Cobertura sin calibrar con esta muestra."))
     elif nota_intervalo is not None:
-        notas.append(("sin-intervalo", "Sin intervalo del 95 % defendible con los datos del periodo de ajuste."))
+        notas.append(("sin-intervalo", "Sin intervalo: se requieren al menos cinco años y dispersión residual positiva. Con 2–4 años, extrapolación orientativa."))
+    if "prevision_sin_limitar" in fut:
+        fuera = fut.index[fut.prevision_sin_limitar.notna() & fut.prevision.isna()].tolist()
+        if fuera:
+            notas.append(("dominio", "Sin previsión válida fuera del dominio natural en: " + ", ".join(map(str, fuera)) + ". No se fuerza la recta a los límites."))
     if not lideres.empty:
         notas.append(("liderazgo", "Triángulo rojo: la BUS alcanza el mejor resultado anual, incluidos los empates."))
     notas.extend((f"indicador-{i}", nota) for i, nota in enumerate(notas_indicador))

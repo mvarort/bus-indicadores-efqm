@@ -1,8 +1,17 @@
 # Metodología de representación de indicadores EFQM 2028
 
-**Revisión del 30/11/2026.** Documento de trabajo de la Biblioteca de la Universidad de Sevilla (BUS). Las decisiones consolidadas describen el prototipo vigente. La selección de indicadores, las metas oficiales y los requisitos de la evaluación de 2028 siguen sujetos a validación.
+**Revisión vigente: 01/12/2026, MR-25.** Documento de trabajo de la Biblioteca de la Universidad de Sevilla (BUS). Las decisiones consolidadas describen el prototipo vigente. La selección de indicadores, las metas oficiales y los requisitos de la evaluación de 2028 siguen sujetos a validación.
 
 [Estándar gráfico](#9-estándar-de-representación-gráfica) · [Referencias](#12-referencias-bibliográficas-y-normativas) · [Registro de decisiones](#13-registro-de-decisiones) · [Evidencias predictivas](#anexo-técnico-y-resultados-reproducibles)
+
+
+## Método predictivo vigente · MR-25 · 01/12/2026
+
+La misma regresión lineal se ajusta a todos y solo los años seleccionados para los cuatro indicadores. La recta histórica se prolonga al futuro; sus valores determinan las barras previstas. Cambiar la horquilla recalcula ajuste, previsiones e intervalos. Los tres o cinco años futuros empiezan después del último año seleccionado, también si es anterior a 2025. No se utilizan observaciones posteriores al recorte. Con un año no se estima previsión; con dos a cuatro, no se publica intervalo. Desde cinco años y con dispersión residual positiva se calcula el intervalo de nueva observación del 95 % nominal. Se omiten previsiones fuera del dominio natural con aviso y conservación del cálculo bruto en CSV.
+
+El [método completo MR-25](REGRESION_COMUN.md) especifica fórmulas, límites, archivos y validación. Esta regla sustituye las recetas individuales, la independencia entre recorte y ajuste y las rectas ajustadas por separado de las revisiones anteriores. No se ha demostrado una mejora general de precisión; se adopta una extrapolación lineal común e interpretable por decisión del usuario.
+
+**Lectura del historial:** las siguientes secciones conservan la evolución documental. Cuando describen modelos individuales, recortes sin recalcular o prospectiva oculta antes de 2025, son antecedentes superados por MR-25. La [instantánea anterior](historial/2026-12-01-prevision-independiente/README.md) conserva textos y resultados íntegros. Continúan vigentes las reglas de fuentes, comparadores, planificación, símbolos, interacción y exportación que no contradigan MR-25.
 
 ## 1. Propósito y alcance
 
@@ -603,3 +612,6 @@ Referencias: Hyndman y Athanasopoulos, *Forecasting: Principles and
 Practice*, [validación temporal e intervalos](https://otexts.com/fpp3/toolbox.html),
 [variables de intervención](https://otexts.com/fpp3/regression.html)
 y [pronósticos con restricciones y series cortas](https://otexts.com/fpp3/practical.html).
+
+
+**Aclaración del usuario, 01/12/2026:** mantener la ruptura visual entre histórico y previsión. Se dibujan como dos segmentos independientes, sin unir el último año histórico con el primero futuro; se conserva el mismo ajuste matemático y controles separados.

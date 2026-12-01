@@ -33,11 +33,11 @@ def datos_tooltips(fig, panel, fin, ajuste, grupo):
         agregar("reference",year,fila.referencia,"Referencia del grupo",
                 "Instituciones: " + ("; ".join(lideres) if lideres else "identificación no disponible"))
     for serie, valores, nombre in [
-        ("trend_historical",recta_descriptiva(panel.loc[:fin,"bus"]),"Recta histórica descriptiva"),
-        ("trend_future",recta_descriptiva(panel.loc[fin+1:,"prevision"]),"Recta de previsiones"),
+        ("trend_historical",(panel.loc[:fin,"recta_ajustada"] if "recta_ajustada" in panel else recta_descriptiva(panel.loc[:fin,"bus"])),"Recta histórica descriptiva"),
+        ("trend_future",(panel.loc[fin+1:,"prevision"] if "recta_ajustada" in panel else recta_descriptiva(panel.loc[fin+1:,"prevision"])),"Recta de previsiones"),
     ]:
         for year, valor in valores.items():
-            agregar(serie,year,valor,nombre,"Ajuste visual descriptivo; no sustituye el resultado ni la previsión anual.")
+            agregar(serie,year,valor,nombre,"Regresión del histórico seleccionado; su prolongación determina la previsión anual.")
     for year, fila in panel.loc[fin+1:].iterrows():
         agregar("bus_forecast",year,fila.prevision,"Previsión BUS",x=year+CENTROS[0])
         if pd.notna(fila.prediccion_inferior_95):

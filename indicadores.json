@@ -53,7 +53,9 @@
         0,
         null
       ],
-      "prevision": {
+      "polaridad": "creciente",
+      "notas": [],
+      "prevision_anterior": {
         "metodo": "validacion_temporal",
         "entrenamiento_minimo": 5,
         "escala_ajuste": 1000,
@@ -66,9 +68,7 @@
           "Media móvil de 3 años"
         ],
         "cambio_nivel": 2020
-      },
-      "polaridad": "creciente",
-      "notas": []
+      }
     },
     "NMONPAGOLIC": {
       "variable": "NMONPAGOLIC",
@@ -77,19 +77,6 @@
         0,
         null
       ],
-      "prevision": {
-        "metodo": "validacion_temporal",
-        "entrenamiento_minimo": 5,
-        "escala_ajuste": 1000,
-        "inicio_ajuste": 2016,
-        "modelo_publicado": "Regresión lineal",
-        "inicio_reciente": 2022,
-        "transformacion": "identidad",
-        "transformacion_alternativa": "log",
-        "modelos_transformados": [
-          "Regresión lineal"
-        ]
-      },
       "titulo": "Monografías electrónicas de pago",
       "unidad": "Monografías",
       "polaridad": "creciente",
@@ -130,7 +117,20 @@
         "2029": 1200000,
         "2030": 1250000
       },
-      "subtitulo": "Recuento REBIUN · BUS frente a bibliotecas presenciales con más de 40.000 personas usuarias propias."
+      "subtitulo": "Recuento REBIUN · BUS frente a bibliotecas presenciales con más de 40.000 personas usuarias propias.",
+      "prevision_anterior": {
+        "metodo": "validacion_temporal",
+        "entrenamiento_minimo": 5,
+        "escala_ajuste": 1000,
+        "inicio_ajuste": 2016,
+        "modelo_publicado": "Regresión lineal",
+        "inicio_reciente": 2022,
+        "transformacion": "identidad",
+        "transformacion_alternativa": "log",
+        "modelos_transformados": [
+          "Regresión lineal"
+        ]
+      }
     },
     "USUARIOS_POR_PUESTO": {
       "formula": {
@@ -143,19 +143,6 @@
         0,
         null
       ],
-      "prevision": {
-        "metodo": "validacion_temporal",
-        "entrenamiento_minimo": 5,
-        "escala_ajuste": 1,
-        "inicio_ajuste": 2016,
-        "modelo_publicado": "Media móvil de 3 años",
-        "inicio_reciente": 2022,
-        "transformacion": "identidad",
-        "transformacion_alternativa": "log",
-        "modelos_transformados": [
-          "Media móvil de 3 años"
-        ]
-      },
       "titulo": "Personas usuarias por puesto de lectura",
       "unidad": "Personas por puesto",
       "polaridad": "decreciente",
@@ -198,7 +185,20 @@
         "2029": 9.3,
         "2030": 9.2
       },
-      "subtitulo": "Personas usuarias propias ÷ puestos de lectura · BUS y grupo REBIUN presencial de más de 40.000 personas usuarias propias."
+      "subtitulo": "Personas usuarias propias ÷ puestos de lectura · BUS y grupo REBIUN presencial de más de 40.000 personas usuarias propias.",
+      "prevision_anterior": {
+        "metodo": "validacion_temporal",
+        "entrenamiento_minimo": 5,
+        "escala_ajuste": 1,
+        "inicio_ajuste": 2016,
+        "modelo_publicado": "Media móvil de 3 años",
+        "inicio_reciente": 2022,
+        "transformacion": "identidad",
+        "transformacion_alternativa": "log",
+        "modelos_transformados": [
+          "Media móvil de 3 años"
+        ]
+      }
     },
     "PCT_GASTO_ELECTRONICO": {
       "formula": {
@@ -211,20 +211,6 @@
         0,
         100
       ],
-      "prevision": {
-        "metodo": "validacion_temporal",
-        "entrenamiento_minimo": 5,
-        "escala_ajuste": 100,
-        "inicio_ajuste": 2016,
-        "modelo_publicado": "Ingenuo",
-        "inicio_reciente": 2022,
-        "transformacion": "logit",
-        "transformacion_alternativa": "logit",
-        "modelos_transformados": [
-          "Ingenuo",
-          "Suavizado exponencial simple"
-        ]
-      },
       "titulo": "Porcentaje del gasto en información electrónica",
       "unidad": "Porcentaje del gasto",
       "polaridad": "pendiente",
@@ -268,12 +254,33 @@
         "2030": 87
       },
       "formato": "porcentaje",
-      "subtitulo": "Gasto electrónico sobre gasto en recursos de información · BUS y grupo REBIUN presencial de más de 40.000 personas usuarias propias."
+      "subtitulo": "Gasto electrónico sobre gasto en recursos de información · BUS y grupo REBIUN presencial de más de 40.000 personas usuarias propias.",
+      "prevision_anterior": {
+        "metodo": "validacion_temporal",
+        "entrenamiento_minimo": 5,
+        "escala_ajuste": 100,
+        "inicio_ajuste": 2016,
+        "modelo_publicado": "Ingenuo",
+        "inicio_reciente": 2022,
+        "transformacion": "logit",
+        "transformacion_alternativa": "logit",
+        "modelos_transformados": [
+          "Ingenuo",
+          "Suavizado exponencial simple"
+        ]
+      }
     }
   },
   "subtitulo": "BUS frente a bibliotecas REBIUN presenciales con más de 40.000 personas usuarias propias.",
   "horizontes": [
     3,
     5
-  ]
+  ],
+  "prevision_comun": {
+    "metodo": "Regresión lineal OLS del histórico seleccionado",
+    "minimo_observaciones": 2,
+    "minimo_intervalo": 5,
+    "nivel_nominal": 0.95,
+    "fuera_dominio": "Omitir previsión inválida; conservar cálculo bruto en CSV"
+  }
 }

@@ -13,9 +13,7 @@ import pandas as pd
 from datos import cargar, preparar
 from etiquetas import geometria_etiquetas, situar_estaticas
 from grafico import BARRAS, CENTROS, CONTROLES, ETIQUETAS_INICIALES, SEPARACION, exportar, grafico, svg_figura
-from prevision import evaluar
-from intervalos import METODOS, evaluar_intervalos
-from revision_predictiva import MINIMOS_RECIENTE, estudiar, pronosticar
+from regresion_comun import MODELO, panel_ventana, validar
 from tooltips import datos_tooltips
 
 
@@ -27,84 +25,34 @@ def pagina(config, codigo, datos, centros, root, version_selector):
     ajuste = config["indicadores"][codigo]
     fin = config["fin"]
     hist, miembros = preparar(datos, centros, config, codigo)
-    minimo, maximo = ajuste["limites_naturales"]
-    prevision = ajuste["prevision"]
-    if prevision["metodo"] != "validacion_temporal":
-        raise ValueError(f"{codigo}: método de previsión no admitido")
-    horizonte_maximo = max(config["horizontes"])
-    _, _, metricas, errores, ranking = evaluar(
-        hist.bus, horizonte_maximo, limites=(minimo, maximo), horizonte_seleccion=config["horizonte"],
-        entrenamiento_minimo=prevision["entrenamiento_minimo"], escala_ajuste=prevision["escala_ajuste"],
-    )
-    limites = (minimo, maximo)
-    escala = prevision["escala_ajuste"]
-    catalogo, detalle_revision, metricas_revision, escenarios = estudiar(
-        hist.bus, horizonte_maximo, limites, prevision,
-    )
-    modelo = prevision["modelo_publicado"]
-    transformacion = prevision["transformacion"]
-    ventana = hist.bus.loc[prevision["inicio_ajuste"]:]
-    periodo_ajuste = f"{ventana.index[0]}–{ventana.index[-1]} (n={len(ventana)})"
-    modelo_grafico = f"{modelo} en escala logit" if transformacion == "logit" else modelo
-    pred = pronosticar(ventana, modelo, horizonte_maximo, limites, escala, transformacion)
-    minimo_cobertura = (MINIMOS_RECIENTE[modelo] if ventana.index[0] > hist.index[0]
-                        else prevision["entrenamiento_minimo"])
-    extremos, detalle_intervalos, cobertura = evaluar_intervalos(
-        ventana, modelo, horizonte_maximo, limites, minimo_cobertura, escala, transformacion,
-    )
-    years = range(fin + 1, fin + 1 + len(pred))
-    panel = hist.reindex(range(config["inicio"], years.stop))
-    panel["prevision"] = pd.Series(pred.round(ajuste["decimales"]), index=years)
-    for i, campo in enumerate(("prediccion_inferior_95", "prediccion_superior_95")):
-        panel[campo] = pd.Series(extremos[:, i], index=years)
-    for col, key in [("limite", "limites"), ("meta", "metas")]:
-        valores = pd.Series({int(y): v for y, v in ajuste[key].items()}, dtype=float)
-        panel[col] = valores.reindex(panel.index)
-        if (not np.isfinite(panel[col]).all() or panel[col].lt(minimo).any()
-                or (maximo is not None and panel[col].gt(maximo).any())):
-            raise ValueError(f"{codigo}: se requieren {key} dentro de los límites naturales cada año")
-    if ajuste["polaridad"] == "decreciente" and not panel.meta.lt(panel.limite).all():
-        raise ValueError(f"{codigo}: la meta debe ser menor que el límite en cada año")
-    panel["naturaleza_bus"] = ["Observado" if y <= fin else "Previsto" for y in panel.index]
-    panel["naturaleza_plan"] = [
-        ("Ilustrativo" if ajuste["ilustrativos"] else "Oficial")
-        if pd.notna(row.meta) or pd.notna(row.limite) else ""
-        for row in panel.itertuples()
-    ]
     destino = root / codigo
     destino.mkdir(parents=True, exist_ok=True)
+    # Tablas derivadas del motor anterior: conservadas en historial, fuera del motor activo.
+    for nombre in ('seleccion.csv','revision-candidatos.csv','revision-errores.csv',
+                   'revision-metricas.csv','revision-escenarios.csv'):
+        (destino / nombre).unlink(missing_ok=True)
     csv(miembros, destino, "grupo.csv")
+    detalle, metricas = validar(hist.bus, max(config["horizontes"]), ajuste["limites_naturales"])
     csv(metricas, destino, "validacion.csv")
-    csv(errores, destino, "errores-validacion.csv")
-    csv(ranking.rename_axis("modelo"), destino, "seleccion.csv", index=True)
-    csv(detalle_intervalos, destino, "validacion-intervalos.csv")
-    csv(cobertura, destino, "cobertura-intervalos.csv", index=True)
-    csv(catalogo, destino, "revision-candidatos.csv")
-    csv(detalle_revision, destino, "revision-errores.csv")
-    csv(metricas_revision, destino, "revision-metricas.csv")
-    csv(escenarios, destino, "revision-escenarios.csv")
-    csv(pd.DataFrame([{"modelo": modelo, "transformacion": transformacion,
-                      "inicio": ventana.index[0], "fin": ventana.index[-1], "n_ajuste": len(ventana)}]),
-        destino, "ajuste-publicado.csv")
-    cambios = pd.DataFrame({"observado": hist.bus, "cambio_anual": hist.bus.diff(),
-                            "cambio_relativo": hist.bus.pct_change()})
-    csv(cambios, destino, "diagnostico-serie.csv", index=True)
-    nota_intervalo = METODOS[modelo] if np.isfinite(extremos).any() else ""
-    for horizonte in config["horizontes"]:
-        sufijo = "" if horizonte == config["horizonte"] else f"-{horizonte}"
-        vista = panel.loc[:fin + horizonte]
-        csv(vista, destino, f"serie{sufijo}.csv", index=True)
-        dibujar_pagina(config, codigo, ajuste, vista, modelo_grafico, destino, horizonte, sufijo,
-                       nota_intervalo, version_selector, periodo_ajuste)
+    csv(detalle, destino, "errores-validacion.csv")
+    csv(detalle, destino, "validacion-intervalos.csv")
+    csv(metricas, destino, "cobertura-intervalos.csv")
     for inicial, final in combinations_with_replacement(range(config["inicio"], fin + 1), 2):
-        if (inicial, final) == (config["inicio"], fin):
-            continue
-        horizontes = config["horizontes"] if final == fin else [0]
-        for horizonte in horizontes:
-            vista = panel.loc[inicial:final + horizonte]
-            dibujar_pagina(config, codigo, ajuste, vista, modelo_grafico, destino, horizonte, "",
-                           nota_intervalo if horizonte else None, version_selector, periodo_ajuste,
-                           final_visible=final)
+        completa = (inicial, final) == (config["inicio"], fin)
+        for horizonte in config["horizontes"]:
+            vista, meta = panel_ventana(hist, inicial, final, horizonte, ajuste)
+            sufijo = "" if horizonte == config["horizonte"] else f"-{horizonte}"
+            nombre = f"serie{sufijo}.csv" if completa else f"serie-{inicial}-{final}{sufijo}.csv"
+            csv(vista, destino, nombre, index=True)
+            (destino / f"ajuste-{inicial}-{final}{sufijo}.json").write_text(
+                json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+            if completa and not sufijo:
+                csv(pd.DataFrame([meta]), destino, "ajuste-publicado.csv")
+            periodo = f"{inicial}–{final} (n={meta['n']})"
+            nota = meta['motivo_intervalo'] if meta['intervalo'] else ""
+            dibujar_pagina(config, codigo, ajuste, vista, MODELO, destino, horizonte, sufijo,
+                           nota, version_selector, periodo,
+                           final_visible=None if completa else final)
 
 
 def opciones_anuales(inicio, fin, seleccionado, menor, mayor):
@@ -174,7 +122,7 @@ def dibujar_pagina(config, codigo, ajuste, panel, modelo, destino, horizonte, su
     horizontes = []
     for opcion in config["horizontes"]:
         seleccionado = " selected" if opcion == horizonte else ""
-        horizontes.append(f'<option value="{opcion}"{seleccionado}>{opcion} años · {fin + 1}–{fin + opcion}</option>')
+        horizontes.append(f'<option value="{opcion}"{seleccionado}>{opcion} años · {final + 1}–{final + opcion}</option>')
     html = Template(plantilla).substitute(
         titulo=escape(ajuste["titulo"]), indicadores="".join(opciones), controles="".join(controles), grafica=svg,
         geometria=json.dumps(geometria), version_selector=version_selector,
@@ -212,6 +160,10 @@ def main():
     metodologia = re.sub(r'\]\(([^):#]+\.(?:py|js|json))(#[^)]*)?\)',
         lambda m: f'](https://github.com/mvarort/bus-indicadores-efqm/blob/main/{m[1]}{m[2] or ""})', metodologia)
     (args.salida / "metodologia.md").write_text(metodologia, encoding="utf-8")
+    # La documentación vigente y sus antecedentes deben abrirse desde Pages.
+    import shutil
+    (args.salida / "REGRESION_COMUN.md").write_bytes(Path(__file__).with_name("REGRESION_COMUN.md").read_bytes())
+    shutil.copytree(Path(__file__).with_name("historial"), args.salida / "historial", dirs_exist_ok=True)
     enlaces = []
     for codigo, ajuste in config["indicadores"].items():
         pagina(config, codigo, datos, centros, args.salida, version_selector)
